@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CensoAcosta — Simple, Fácil y Ordenado</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- LOGIN VIEW -->
+  <section id="login-view" class="flex-1 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-lg w-full max-w-md p-8 border border-slate-200">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-blue-600 text-white font-bold text-2xl mb-3">CA</div>
+        <h1 class="text-2xl font-bold text-slate-900">CensoAcosta</h1>
+        <p class="text-sm text-slate-500">Simple, Fácil y Ordenado</p>
+      </div>
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Usuario</label>
+          <input id="login-user" type="text" required placeholder="Ej: admin"
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Contraseña</label>
+          <input id="login-pass" type="password" required placeholder="••••••••"
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <p id="login-error" class="text-sm text-red-600 hidden"></p>
+        <button type="submit"
+          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition">
+          Iniciar Sesión
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- MAIN PANEL -->
+  <div id="app-panel" class="hidden flex-1 flex flex-col">
+    <!-- HEADER -->
+    <header class="bg-blue-700 text-white shadow-md sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button id="menu-toggle" type="button" aria-label="Menú"
+            class="p-2 rounded-lg hover:bg-blue-600 focus:outline-none lg:hidden">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <div>
+            <h1 class="text-xl font-bold leading-tight">CensoAcosta</h1>
+            <p class="text-xs text-blue-100">Simple, Fácil y Ordenado</p>
+          </div>
+        </div>
+
+        <!-- DESKTOP NAV -->
+        <nav class="hidden lg:flex items-center gap-2">
+          <button data-nav="inicio" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium bg-blue-800">Inicio</button>
+          <div class="relative group">
+            <button type="button" class="px-3 py-2 rounded-lg text-sm font-medium hover:bg-blue-600 flex items-center gap-1">
+              Registro
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div class="absolute left-0 mt-1 w-44 bg-white text-slate-800 rounded-lg shadow-lg border border-slate-200 hidden group-hover:block z-40">
+              <button data-nav="reg-vivienda" class="nav-btn block w-full text-left px-4 py-2 text-sm hover:bg-slate-100 rounded-t-lg">Vivienda</button>
+              <button data-nav="reg-habitante" class="nav-btn block w-full text-left px-4 py-2 text-sm hover:bg-slate-100 rounded-b-lg">Habitantes</button>
+            </div>
+          </div>
+          <button data-nav="documentos" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium hover:bg-blue-600">Documentos</button>
+          <button data-nav="exportar" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium hover:bg-blue-600">Exportar</button>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <span id="user-badge" class="hidden sm:inline text-xs bg-blue-800 px-2.5 py-1 rounded-full"></span>
+          <button id="logout-btn" class="text-xs bg-red-500 hover:bg-red-600 px-3 py-1.5 rounded-lg font-medium">Salir</button>
+        </div>
+      </div>
+
+      <!-- MOBILE NAV -->
+      <nav id="mobile-nav" class="hidden lg:hidden bg-blue-800 px-4 pb-3 space-y-1">
+        <button data-nav="inicio" class="nav-btn block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-blue-600">Inicio</button>
+        <div class="space-y-1">
+          <div class="px-3 py-1 text-xs uppercase tracking-wider text-blue-200 font-semibold">Registro</div>
+          <button data-nav="reg-vivienda" class="nav-btn block w-full text-left pl-6 pr-3 py-2 rounded-lg text-sm hover:bg-blue-600">• Vivienda</button>
+          <button data-nav="reg-habitante" class="nav-btn block w-full text-left pl-6 pr-3 py-2 rounded-lg text-sm hover:bg-blue-600">• Habitantes</button>
+        </div>
+        <button data-nav="documentos" class="nav-btn block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-blue-600">Documentos</button>
+        <button data-nav="exportar" class="nav-btn block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-blue-600">Exportar</button>
+      </nav>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-7xl w-full mx-auto p-4 sm:p-6 flex-1">
+
+      <!-- VISTA INICIO -->
+      <section id="view-inicio" class="space-y-6">
+        <!-- 4 TARJETAS -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+            <p class="text-xs font-medium text-slate-500 uppercase">Viviendas</p>
+            <p id="stat-viviendas" class="text-2xl sm:text-3xl font-bold text-blue-600 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+            <p class="text-xs font-medium text-slate-500 uppercase">Familias</p>
+            <p id="stat-familias" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+            <p class="text-xs font-medium text-slate-500 uppercase">Habitantes</p>
+            <p id="stat-habitantes" class="text-2xl sm:text-3xl font-bold text-indigo-600 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+            <p class="text-xs font-medium text-slate-500 uppercase">Casos Prioritarios</p>
+            <p id="stat-prioritarios" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- BUSCADOR Y FILTROS -->
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-3 items-stretch md:items-center">
+          <input id="search-input" type="text" placeholder="Buscar por cédula o nombre..."
+            class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <select id="filter-calle" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+            <option value="">Todas las calles</option>
+          </select>
+          <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer select-none">
+            <input id="filter-jefe" type="checkbox" class="rounded text-blue-600 focus:ring-blue-500" />
+            Solo jefes de familia
+          </label>
+        </div>
+
+        <!-- LISTA CLICKEABLE -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-xs">
+                <tr>
+                  <th class="px-4 py-3">Nombre Completo</th>
+                  <th class="px-4 py-3">Cédula</th>
+                  <th class="px-4 py-3 hidden sm:table-cell">Parentesco</th>
+                  <th class="px-4 py-3 hidden md:table-cell">Salud / T(x)</th>
+                  <th class="px-4 py-3 text-right">Rol</th>
+                </tr>
+              </thead>
+              <tbody id="habitantes-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <p id="habitantes-empty" class="hidden text-center text-slate-500 py-8 text-sm">No se encontraron habitantes.</p>
+        </div>
+      </section>
+
+      <!-- VISTA REGISTRO VIVIENDA -->
+      <section id="view-reg-vivienda" class="hidden max-w-3xl mx-auto bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="text-lg font-bold text-slate-800 mb-4">Registrar Vivienda</h2>
+        <form id="form-vivienda" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div>
+            <label class="block font-medium mb-1">Calle *</label>
+            <select id="viv-calle" required class="w-full px-3 py-2 border rounded-lg bg-white"></select>
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Número Correlativo *</label>
+            <input id="viv-numero" type="text" required placeholder="Ej: 12-A" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Estado *</label>
+            <select id="viv-estado" required class="w-full px-3 py-2 border rounded-lg bg-white">
+              <option value="Casa Habitada">Casa Habitada</option>
+              <option value="Casa Deshabitada">Casa Deshabitada</option>
+              <option value="Terreno Baldío">Terreno Baldío</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Documentos de Propiedad</label>
+            <input id="viv-docs" type="text" placeholder="Ej: Título supletorio" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Corpoelec (Contrato / Medidor)</label>
+            <input id="viv-corpoelec" type="text" placeholder="N° Contrato / Medidor" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Hidrofalcón (Contrato / Medidor)</label>
+            <input id="viv-hidrofalcon" type="text" placeholder="N° Contrato / Medidor" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Gas (Tipo)</label>
+            <input id="viv-gas-tipo" type="text" placeholder="Ej: Bombona 10kg / Directo" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Gas (Cantidad)</label>
+            <input id="viv-gas-cant" type="number" min="0" value="0" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Tanques de Agua (Cantidad)</label>
+            <input id="viv-tanque-cant" type="number" min="0" value="0" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Capacidad Tanques (Litros)</label>
+            <input id="viv-tanque-litros" type="number" min="0" value="0" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div class="sm:col-span-2 flex items-center justify-end gap-3 pt-2">
+            <span id="viv-msg" class="text-sm"></span>
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2 rounded-lg">Guardar Vivienda</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- VISTA REGISTRO HABITANTE -->
+      <section id="view-reg-habitante" class="hidden max-w-4xl mx-auto bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="text-lg font-bold text-slate-800 mb-4">Registrar Habitante</h2>
+        <form id="form-habitante" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+          <div>
+            <label class="block font-medium mb-1">Vivienda *</label>
+            <select id="hab-vivienda" required class="w-full px-3 py-2 border rounded-lg bg-white"></select>
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Núcleo Familiar *</label>
+            <select id="hab-familia" required class="w-full px-3 py-2 border rounded-lg bg-white">
+              <option value="__new__">+ Crear nuevo núcleo familiar</option>
+            </select>
+          </div>
+          <div id="new-familia-wrap" class="hidden">
+            <label class="block font-medium mb-1">Nombre del Núcleo *</label>
+            <input id="hab-new-familia" type="text" placeholder="Ej: Familia Pérez" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+
+          <div>
+            <label class="block font-medium mb-1">Nombres *</label>
+            <input id="hab-nombres" type="text" required class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Apellidos *</label>
+            <input id="hab-apellidos" type="text" required class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Cédula (opcional menores)</label>
+            <input id="hab-cedula" type="text" placeholder="V-12345678" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Fecha de Nacimiento *</label>
+            <input id="hab-fnac" type="date" required class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Sexo *</label>
+            <select id="hab-sexo" required class="w-full px-3 py-2 border rounded-lg bg-white">
+              <option value="M">Masculino</option>
+              <option value="F">Femenino</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Parentesco *</label>
+            <input id="hab-parentesco" type="text" required placeholder="Ej: Jefe, Hijo/a, Cónyuge" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Teléfono</label>
+            <input id="hab-telefono" type="text" placeholder="0412-0000000" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Ocupación</label>
+            <input id="hab-ocupacion" type="text" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Grado de Instrucción / Colegio</label>
+            <input id="hab-instruccion" type="text" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Condición de Salud</label>
+            <input id="hab-salud" type="text" placeholder="Ej: Hipertensión / Ninguna" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Tratamiento T(x)</label>
+            <input id="hab-tx" type="text" placeholder="Medicamentos / Dosis" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Misión / Pensión</label>
+            <input id="hab-mision" type="text" placeholder="Ej: Amor Mayor" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Centro de Votación</label>
+            <input id="hab-votacion" type="text" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div class="flex items-center pt-5">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="hab-jefe" type="checkbox" class="rounded text-blue-600" />
+              <span class="font-medium">Es Jefe de Familia</span>
+            </label>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3 flex items-center justify-end gap-3 pt-2">
+            <span id="hab-msg" class="text-sm"></span>
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2 rounded-lg">Guardar Habitante</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- PLACEHOLDERS ETAPA 3 -->
+      <section id="view-documentos" class="hidden bg-white p-8 rounded-xl shadow-sm border border-slate-200 text-center">
+        <h2 class="text-lg font-bold text-slate-800">Documentos</h2>
+        <p class="text-sm text-slate-500 mt-2">Módulo de generación de cartas y constancias disponible en la Etapa 3.</p>
+      </section>
+      <section id="view-exportar" class="hidden bg-white p-8 rounded-xl shadow-sm border border-slate-200 text-center">
+        <h2 class="text-lg font-bold text-slate-800">Exportar</h2>
+        <p class="text-sm text-slate-500 mt-2">Módulo de exportación Excel / PDF disponible en la Etapa 3.</p>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL INFORMACIÓN DE LA PERSONA -->
+  <div id="person-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
+      <div class="flex items-center justify-between border-b pb-3 mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Información de la Persona</h3>
+        <button id="modal-close" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+      <div id="modal-body" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm"></div>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
