@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 import uvicorn
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from config import APP_NAME, APP_SLOGAN, APP_VERSION, MODO_PRUEBA
+from config import APP_NAME, APP_SLOGAN, APP_VERSION, BASE_DIR
 from database.seed import seed_database
 from routes.api_routes import router
 
@@ -21,7 +21,7 @@ app = FastAPI(
 )
 
 app.include_router(router)
-app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
+app.mount("/", StaticFiles(directory=str(BASE_DIR / "frontend"), html=True), name="frontend")
 
 
 if __name__ == "__main__":

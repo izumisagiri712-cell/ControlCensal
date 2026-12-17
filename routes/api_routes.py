@@ -3,6 +3,11 @@ from fastapi import APIRouter, HTTPException, Query, status
 from models.schemas import (
     CalleCreate,
     CalleOut,
+    CalleUpdate,
+    CentroVotacionCreate,
+    CentroVotacionOut,
+    ConfigComunidadOut,
+    ConfigComunidadUpdate,
     FamiliaCreate,
     FamiliaOut,
     FamiliaUpdate,
@@ -10,13 +15,20 @@ from models.schemas import (
     HabitanteOut,
     HabitanteUpdate,
     LoginRequest,
+    MisionCreate,
+    MisionOut,
     UsuarioCreate,
     UsuarioOut,
     ViviendaCreate,
     ViviendaOut,
     ViviendaUpdate,
 )
-from services import auth_service, habitante_service, vivienda_service
+from services import (
+    auth_service,
+    catalogo_service,
+    habitante_service,
+    vivienda_service,
+)
 
 router = APIRouter()
 
@@ -51,10 +63,76 @@ def crear_usuario(payload: UsuarioCreate):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
 
+# --- Configuración del Consejo Comunal ---
+@router.get("/config-comunidad", response_model=ConfigComunidadOut, tags=["Configuración"])
+def obtener_config_comunidad():
+    return catalogo_service.obtener_config_comunidad()
+
+
+@router.put("/config-comunidad", response_model=ConfigComunidadOut, tags=["Configuración"])
+def actualizar_config_comunidad(payload: ConfigComunidadUpdate):
+    return catalogo_service.actualizar_config_comunidad(payload)
+
+
+# --- Catálogos ---
+@router.get("/centros-votacion", response_model=list[CentroVotacionOut], tags=["Catálogos"])
+def listar_centros_votacion():
+    return catalogo_service.listar_centros_votacion()
+
+
+@router.post(
+    "/centros-votacion",
+    response_model=CentroVotacionOut,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Catálogos"],
+)
+def crear_centro_votacion(payload: CentroVotacionCreate):
+    try:
+        return catalogo_service.crear_centro_votacion(payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
+
+@router.delete("/centros-votacion/{cv_id}", tags=["Catálogos"])
+def eliminar_centro_votacion(cv_id: int):
+    if not catalogo_service.eliminar_centro_votacion(cv_id):
+        raise HTTPException(status_code=404, detail="Centro de votación no encontrado.")
+    return {"eliminado": True}
+
+
+@router.get("/misiones", response_model=list[MisionOut], tags=["Catálogos"])
+def listar_misiones():
+    return catalogo_service.listar_misiones()
+
+
+@router.post(
+    "/misiones",
+    response_model=MisionOut,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Catálogos"],
+)
+def crear_mision(payload: MisionCreate):
+    try:
+        return catalogo_service.crear_mision(payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
+
+@router.delete("/misiones/{mision_id}", tags=["Catálogos"])
+def eliminar_mision(mision_id: int):
+    try:
+        eliminado = catalogo_service.eliminar_mision(mision_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
+    if not eliminado:
+        raise HTTPException(status_code=404, detail="Misión o pensión no encontrada.")
+    return {"eliminado": True}
+
+
 # --- Calles ---
 @router.get("/calles", response_model=list[CalleOut], tags=["Calles"])
-def listar_calles():
-    return vivienda_service.listar_calles()
+def listar_calles(solo_activas: bool = Query(default=True)):
+    return vivienda_service.listar_calles(solo_activas=solo_activas)
 
 
 @router.post(
@@ -70,9 +148,24 @@ def crear_calle(payload: CalleCreate):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
 
+@router.put("/calles/{calle_id}", response_model=CalleOut, tags=["Calles"])
+def actualizar_calle(calle_id: int, payload: CalleUpdate):
+    try:
+        calle = vivienda_service.actualizar_calle(calle_id, payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+    if not calle:
+        raise HTTPException(status_code=404, detail="Calle no encontrada.")
+    return calle
+
+
 @router.delete("/calles/{calle_id}", tags=["Calles"])
 def eliminar_calle(calle_id: int):
-    if not vivienda_service.eliminar_calle(calle_id):
+    try:
+        eliminado = vivienda_service.eliminar_calle(calle_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
+    if not eliminado:
         raise HTTPException(status_code=404, detail="Calle no encontrada.")
     return {"eliminado": True}
 
@@ -106,7 +199,10 @@ def crear_vivienda(payload: ViviendaCreate):
 
 @router.put("/viviendas/{vivienda_id}", response_model=ViviendaOut, tags=["Viviendas"])
 def actualizar_vivienda(vivienda_id: int, payload: ViviendaUpdate):
-    vivienda = vivienda_service.actualizar_vivienda(vivienda_id, payload)
+    try:
+        vivienda = vivienda_service.actualizar_vivienda(vivienda_id, payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
     if not vivienda:
         raise HTTPException(status_code=404, detail="Vivienda no encontrada.")
     return vivienda
@@ -114,15 +210,24 @@ def actualizar_vivienda(vivienda_id: int, payload: ViviendaUpdate):
 
 @router.delete("/viviendas/{vivienda_id}", tags=["Viviendas"])
 def eliminar_vivienda(vivienda_id: int):
-    if not vivienda_service.eliminar_vivienda(vivienda_id):
+    try:
+        eliminado = vivienda_service.eliminar_vivienda(vivienda_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
+    if not eliminado:
         raise HTTPException(status_code=404, detail="Vivienda no encontrada.")
     return {"eliminado": True}
 
 
 # --- Familias ---
 @router.get("/familias", response_model=list[FamiliaOut], tags=["Familias"])
-def listar_familias(vivienda_id: Optional[int] = Query(default=None)):
-    return habitante_service.listar_familias(vivienda_id=vivienda_id)
+def listar_familias(
+    vivienda_id: Optional[int] = Query(default=None),
+    solo_activas: bool = Query(default=True),
+):
+    return habitante_service.listar_familias(
+        vivienda_id=vivienda_id, solo_activas=solo_activas
+    )
 
 
 @router.post(
@@ -148,7 +253,11 @@ def actualizar_familia(familia_id: int, payload: FamiliaUpdate):
 
 @router.delete("/familias/{familia_id}", tags=["Familias"])
 def eliminar_familia(familia_id: int):
-    if not habitante_service.eliminar_familia(familia_id):
+    try:
+        eliminado = habitante_service.eliminar_familia(familia_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
+    if not eliminado:
         raise HTTPException(status_code=404, detail="Núcleo familiar no encontrado.")
     return {"eliminado": True}
 
@@ -156,11 +265,27 @@ def eliminar_familia(familia_id: int):
 # --- Habitantes ---
 @router.get("/habitantes", response_model=list[HabitanteOut], tags=["Habitantes"])
 def listar_habitantes(
-    q: Optional[str] = Query(default=None, description="Buscar por nombre, apellido, cédula o calle"),
+    q: Optional[str] = Query(
+        default=None, description="Buscar por nombre, apellido, cédula o calle"
+    ),
     calle_id: Optional[int] = Query(default=None),
+    vivienda_id: Optional[int] = Query(default=None),
     familia_id: Optional[int] = Query(default=None),
+    solo_jefes: bool = Query(default=False),
+    solo_prioritarios: bool = Query(default=False),
+    mision_id: Optional[int] = Query(default=None),
+    incluir_inactivos: bool = Query(default=False),
 ):
-    return habitante_service.listar_habitantes(q=q, calle_id=calle_id, familia_id=familia_id)
+    return habitante_service.listar_habitantes(
+        q=q,
+        calle_id=calle_id,
+        vivienda_id=vivienda_id,
+        familia_id=familia_id,
+        solo_jefes=solo_jefes,
+        solo_prioritarios=solo_prioritarios,
+        mision_id=mision_id,
+        incluir_inactivos=incluir_inactivos,
+    )
 
 
 @router.get("/habitantes/{habitante_id}", response_model=HabitanteOut, tags=["Habitantes"])
