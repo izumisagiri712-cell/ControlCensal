@@ -792,24 +792,124 @@
           </div>
         </section>
 
-        <!-- PLACEHOLDERS ETAPA 3 -->
-        <section id="view-documentos" class="card hidden">
-          <div class="card-body text-center" style="padding: 2.5rem 1rem">
-            <h2 style="margin: 0 0 0.5rem">Documentos y Constancias</h2>
-            <p class="text-sm text-muted" style="margin: 0">
-              Generación de cartas de residencia y fichas familiares en PDF
-              disponible en la siguiente etapa.
-            </p>
+        <!-- ================================================================
+           VISTA 6: DOCUMENTOS PDF
+           ================================================================ -->
+        <section id="view-documentos" class="catalog-grid hidden">
+          <div class="card">
+            <div class="card-header">
+              <h3>Constancia de Residencia (PDF)</h3>
+            </div>
+            <div class="card-body stack">
+              <p class="text-sm text-muted" style="margin: 0">
+                Genera una constancia oficial con los datos del Consejo Comunal
+                y dirección censada del habitante.
+              </p>
+              <div class="form-group">
+                <label class="form-label" for="doc-habitante"
+                  >Habitante *</label
+                >
+                <select id="doc-habitante" class="select"></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="doc-motivo"
+                  >Motivo de solicitud (opcional)</label
+                >
+                <input
+                  id="doc-motivo"
+                  class="input"
+                  type="text"
+                  maxlength="250"
+                  placeholder="Ej: Trámite bancario, Inscripción escolar"
+                />
+              </div>
+              <button
+                id="btn-doc-constancia"
+                type="button"
+                class="btn btn-primary"
+              >
+                Descargar Constancia PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Ficha Familiar Censal (PDF)</h3>
+            </div>
+            <div class="card-body stack">
+              <p class="text-sm text-muted" style="margin: 0">
+                Planilla completa del núcleo familiar con servicios de la
+                vivienda, bombonas, salud T(x) y misiones.
+              </p>
+              <div class="form-group">
+                <label class="form-label" for="doc-familia"
+                  >Núcleo Familiar *</label
+                >
+                <select id="doc-familia" class="select"></select>
+              </div>
+              <button id="btn-doc-ficha" type="button" class="btn btn-primary">
+                Descargar Ficha Familiar PDF
+              </button>
+            </div>
           </div>
         </section>
 
-        <section id="view-exportar" class="card hidden">
-          <div class="card-body text-center" style="padding: 2.5rem 1rem">
-            <h2 style="margin: 0 0 0.5rem">Exportar Reportes y Respaldo</h2>
-            <p class="text-sm text-muted" style="margin: 0">
-              Exportación a Excel / PDF (padrón por calle, bombonas, casos
-              prioritarios) y respaldo de BD en la siguiente etapa.
-            </p>
+        <!-- ================================================================
+           VISTA 7: EXPORTAR EXCEL Y RESPALDO DE BD
+           ================================================================ -->
+        <section id="view-exportar" class="catalog-grid hidden">
+          <div class="card">
+            <div class="card-header">
+              <h3>Exportar Padrón a Excel (.xlsx)</h3>
+            </div>
+            <div class="card-body stack">
+              <p class="text-sm text-muted" style="margin: 0">
+                Incluye 4 hojas listas para entregar: <strong>Resumen</strong>,
+                <strong>Padrón Habitantes</strong>,
+                <strong>Viviendas y Servicios</strong> y
+                <strong>Casos Prioritarios</strong>.
+              </p>
+              <div class="form-group">
+                <label class="form-label" for="exp-calle"
+                  >Ámbito del reporte</label
+                >
+                <select id="exp-calle" class="select">
+                  <option value="">Todas las calles (Censo completo)</option>
+                </select>
+              </div>
+              <button id="btn-exp-excel" type="button" class="btn btn-primary">
+                Descargar Excel (.xlsx)
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Respaldo de Base de Datos (.db)</h3>
+            </div>
+            <div class="card-body stack">
+              <p class="text-sm text-muted" style="margin: 0">
+                Descarga una copia íntegra y segura de
+                <code>censo_acosta.db</code> (compatible con modo WAL) para
+                guardarla en pendrive o respaldo externo.
+              </p>
+              <p
+                id="exp-backup-note"
+                class="text-xs text-muted hidden"
+                style="margin: 0"
+              >
+                Solo usuarios con rol <strong>admin</strong> pueden descargar
+                respaldos completos.
+              </p>
+              <button
+                id="btn-exp-backup"
+                type="button"
+                class="btn btn-secondary"
+              >
+                Descargar Respaldo (.db)
+              </button>
+            </div>
           </div>
         </section>
       </main>

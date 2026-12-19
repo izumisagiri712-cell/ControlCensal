@@ -1,5 +1,5 @@
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from models.schemas import (
     CalleCreate,
     CalleOut,
@@ -27,6 +27,8 @@ from routes.deps import get_current_user, require_admin
 from services import (
     auth_service,
     catalogo_service,
+    document_service,
+    export_service,
     habitante_service,
     vivienda_service,
 )
@@ -454,3 +456,75 @@ def eliminar_habitante(habitante_id: int):
 )
 def obtener_estadisticas():
     return habitante_service.obtener_estadisticas()
+
+# --- Documentos PDF y Exportación ---
+@router.get(
+    "/documentos/constancia/{habitante_id}",
+    dependencies=[Depends(get_current_user)],
+    tags=["Documentos y Exportación"],
+)
+def descargar_constancia_residencia(
+    habitante_id: int,
+    motivo: str = Query(default="", max_length=250),
+):
+    try:
+        pdf_bytes, filename = document_service.generar_constancia_residencia(
+            habitante_id=habitante_id, motivo=motivo
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.get(
+    "/documentos/ficha-familiar/{familia_id}",
+    dependencies=[Depends(get_current_user)],
+    tags=["Documentos y Exportación"],
+)
+def descargar_ficha_familiar(familia_id: int):
+    try:
+        pdf_bytes, filename = document_service.generar_ficha_familiar(
+            familia_id=familia_id
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.get(
+    "/exportar/excel",
+    dependencies=[Depends(get_current_user)],
+    tags=["Documentos y Exportación"],
+)
+def descargar_excel_censo(calle_id: Optional[int] = Query(default=None)):
+    try:
+        xlsx_bytes, filename = export_service.generar_excel_censo(calle_id=calle_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    return Response(
+        content=xlsx_bytes,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.get(
+    "/exportar/respaldo-bd",
+    dependencies=[Depends(require_admin)],
+    tags=["Documentos y Exportación"],
+)
+def descargar_respaldo_bd():
+    db_bytes, filename = export_service.generar_respaldo_bd()
+    return Response(
+        content=db_bytes,
+        media_type="application/octet-stream",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )

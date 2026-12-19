@@ -82,6 +82,37 @@ async function api(url, opts = {}) {
   return data;
 }
 
+async function apiDownload(url, fallbackFilename) {
+  const headers = {};
+  if (state.token) {
+    headers.Authorization = `Bearer ${state.token}`;
+  }
+  const res = await fetch(url, { headers });
+  if (res.status === 401) {
+    logoutApp();
+    throw new Error("Sesión expirada. Inicia sesión nuevamente.");
+  }
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw new Error(formatApiError(data, `Error HTTP ${res.status}`));
+  }
+
+  const blob = await res.blob();
+  let filename = fallbackFilename;
+  const cd = res.headers.get("Content-Disposition") || "";
+  const match = cd.match(/filename="?([^"]+)"?/i);
+  if (match && match[1]) filename = match[1];
+
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = objectUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  return filename;
+}
 function formatBombonas(bombonas) {
   if (!bombonas || !bombonas.length) return "Sin bombonas";
   return bombonas.map((b) => `${b.tipo_bombona} (${b.cantidad})`).join(", ");
@@ -210,6 +241,10 @@ async function showView(name, opts = {}) {
       }
     } else if (name === "catalogos") {
       await loadCatalogosView();
+    } else if (name === "documentos") {
+      await loadDocumentosView();
+    } else if (name === "exportar") {
+      await loadExportarView();
     }
   } catch (err) {
     showToast(err.message, "error");
@@ -1402,6 +1437,116 @@ $("form-config").addEventListener("submit", async (e) => {
   }
 });
 
+// ==========================================================================
+// VISTAS 6 Y 7: DOCUMENTOS PDF Y EXPORTACIÓN
+// ==========================================================================
+async function loadDocumentosView() {
+  const [habitantes, familias, viviendas] = await Promise.all([
+    api("/habitantes"),
+    api("/familias"),
+    api("/viviendas"),
+  ]);
+
+  const habSel = $("doc-habitante");
+  if (habitantes.length) {
+    habSel.innerHTML = habitantes
+      .map(
+        (h) =>
+          `<option value="${h.id}">${esc(h.nombres)} ${esc(h.apellidos)} — ${esc(
+            h.cedula_completa || "Sin C.I.",
+          )} (${esc(h.calle_nombre || "-")}, Casa ${esc(h.numero_casa || "-")})</option>`,
+      )
+      .join("");
+  } else {
+    habSel.innerHTML = `<option value="">No hay habitantes registrados</option>`;
+  }
+
+  const vivMap = new Map(viviendas.map((v) => [v.id, v]));
+  const famSel = $("doc-familia");
+  if (familias.length) {
+    famSel.innerHTML = familias
+      .map((f) => {
+        const v = vivMap.get(f.vivienda_id);
+        const ubic = v
+          ? `${v.calle_nombre}, Casa ${v.numero_casa}`
+          : "Sin ubicación";
+        return `<option value="${f.id}">${esc(f.nombre_nucleo)} — ${esc(ubic)} (${f.total_habitantes} int.)</option>`;
+      })
+      .join("");
+  } else {
+    famSel.innerHTML = `<option value="">No hay núcleos familiares registrados</option>`;
+  }
+}
+
+async function loadExportarView() {
+  await loadSharedCatalogs();
+  const sel = $("exp-calle");
+  const prev = sel.value;
+  sel.innerHTML =
+    `<option value="">Todas las calles (Censo completo)</option>` +
+    state.calles
+      .map((c) => `<option value="${c.id}">${esc(c.nombre)}</option>`)
+      .join("");
+  sel.value = prev;
+
+  const isAdmin = state.user && state.user.rol === "admin";
+  $("btn-exp-backup").disabled = !isAdmin;
+  $("exp-backup-note").classList.toggle("hidden", isAdmin);
+}
+
+$("btn-doc-constancia").addEventListener("click", async () => {
+  const habId = $("doc-habitante").value;
+  if (!habId) return showToast("Selecciona un habitante primero", "error");
+  const motivo = $("doc-motivo").value.trim();
+  const qs = motivo ? `?motivo=${encodeURIComponent(motivo)}` : "";
+  try {
+    const file = await apiDownload(
+      `/documentos/constancia/${habId}${qs}`,
+      `constancia_${habId}.pdf`,
+    );
+    showToast(`Descargado: ${file}`);
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+});
+
+$("btn-doc-ficha").addEventListener("click", async () => {
+  const famId = $("doc-familia").value;
+  if (!famId)
+    return showToast("Selecciona un núcleo familiar primero", "error");
+  try {
+    const file = await apiDownload(
+      `/documentos/ficha-familiar/${famId}`,
+      `ficha_familiar_${famId}.pdf`,
+    );
+    showToast(`Descargado: ${file}`);
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+});
+
+$("btn-exp-excel").addEventListener("click", async () => {
+  const calleId = $("exp-calle").value;
+  const qs = calleId ? `?calle_id=${calleId}` : "";
+  try {
+    const file = await apiDownload(`/exportar/excel${qs}`, "censo_acosta.xlsx");
+    showToast(`Descargado: ${file}`);
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+});
+
+$("btn-exp-backup").addEventListener("click", async () => {
+  try {
+    const file = await apiDownload(
+      "/exportar/respaldo-bd",
+      "respaldo_censo_acosta.db",
+    );
+    showToast(`Respaldo guardado: ${file}`);
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+});
 // Cerrar modales con Escape
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
