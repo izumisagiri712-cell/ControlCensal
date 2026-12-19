@@ -1,5 +1,5 @@
 from typing import Optional
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from models.schemas import (
     CalleCreate,
     CalleOut,
@@ -23,12 +23,14 @@ from models.schemas import (
     ViviendaOut,
     ViviendaUpdate,
 )
+from routes.deps import get_current_user, require_admin
 from services import (
     auth_service,
     catalogo_service,
     habitante_service,
     vivienda_service,
 )
+from services.security import create_access_token
 
 router = APIRouter()
 
@@ -42,10 +44,26 @@ def login(payload: LoginRequest):
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Credenciales inválidas.",
         )
-    return {"mensaje": "Inicio de sesión exitoso", "usuario": user}
+    token = create_access_token(user)
+    return {
+        "mensaje": "Inicio de sesión exitoso",
+        "access_token": token,
+        "token_type": "bearer",
+        "usuario": user,
+    }
 
 
-@router.get("/auth/usuarios", response_model=list[UsuarioOut], tags=["Autenticación"])
+@router.get("/auth/me", tags=["Autenticación"])
+def obtener_sesion_actual(current_user: dict = Depends(get_current_user)):
+    return current_user
+
+
+@router.get(
+    "/auth/usuarios",
+    response_model=list[UsuarioOut],
+    dependencies=[Depends(require_admin)],
+    tags=["Autenticación"],
+)
 def listar_usuarios():
     return auth_service.listar_usuarios()
 
@@ -54,6 +72,7 @@ def listar_usuarios():
     "/auth/usuarios",
     response_model=UsuarioOut,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_admin)],
     tags=["Autenticación"],
 )
 def crear_usuario(payload: UsuarioCreate):
@@ -64,18 +83,33 @@ def crear_usuario(payload: UsuarioCreate):
 
 
 # --- Configuración del Consejo Comunal ---
-@router.get("/config-comunidad", response_model=ConfigComunidadOut, tags=["Configuración"])
+@router.get(
+    "/config-comunidad",
+    response_model=ConfigComunidadOut,
+    dependencies=[Depends(get_current_user)],
+    tags=["Configuración"],
+)
 def obtener_config_comunidad():
     return catalogo_service.obtener_config_comunidad()
 
 
-@router.put("/config-comunidad", response_model=ConfigComunidadOut, tags=["Configuración"])
+@router.put(
+    "/config-comunidad",
+    response_model=ConfigComunidadOut,
+    dependencies=[Depends(require_admin)],
+    tags=["Configuración"],
+)
 def actualizar_config_comunidad(payload: ConfigComunidadUpdate):
     return catalogo_service.actualizar_config_comunidad(payload)
 
 
 # --- Catálogos ---
-@router.get("/centros-votacion", response_model=list[CentroVotacionOut], tags=["Catálogos"])
+@router.get(
+    "/centros-votacion",
+    response_model=list[CentroVotacionOut],
+    dependencies=[Depends(get_current_user)],
+    tags=["Catálogos"],
+)
 def listar_centros_votacion():
     return catalogo_service.listar_centros_votacion()
 
@@ -84,6 +118,7 @@ def listar_centros_votacion():
     "/centros-votacion",
     response_model=CentroVotacionOut,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_admin)],
     tags=["Catálogos"],
 )
 def crear_centro_votacion(payload: CentroVotacionCreate):
@@ -93,14 +128,23 @@ def crear_centro_votacion(payload: CentroVotacionCreate):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
 
-@router.delete("/centros-votacion/{cv_id}", tags=["Catálogos"])
+@router.delete(
+    "/centros-votacion/{cv_id}",
+    dependencies=[Depends(require_admin)],
+    tags=["Catálogos"],
+)
 def eliminar_centro_votacion(cv_id: int):
     if not catalogo_service.eliminar_centro_votacion(cv_id):
         raise HTTPException(status_code=404, detail="Centro de votación no encontrado.")
     return {"eliminado": True}
 
 
-@router.get("/misiones", response_model=list[MisionOut], tags=["Catálogos"])
+@router.get(
+    "/misiones",
+    response_model=list[MisionOut],
+    dependencies=[Depends(get_current_user)],
+    tags=["Catálogos"],
+)
 def listar_misiones():
     return catalogo_service.listar_misiones()
 
@@ -109,6 +153,7 @@ def listar_misiones():
     "/misiones",
     response_model=MisionOut,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_admin)],
     tags=["Catálogos"],
 )
 def crear_mision(payload: MisionCreate):
@@ -118,7 +163,11 @@ def crear_mision(payload: MisionCreate):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
 
-@router.delete("/misiones/{mision_id}", tags=["Catálogos"])
+@router.delete(
+    "/misiones/{mision_id}",
+    dependencies=[Depends(require_admin)],
+    tags=["Catálogos"],
+)
 def eliminar_mision(mision_id: int):
     try:
         eliminado = catalogo_service.eliminar_mision(mision_id)
@@ -130,7 +179,12 @@ def eliminar_mision(mision_id: int):
 
 
 # --- Calles ---
-@router.get("/calles", response_model=list[CalleOut], tags=["Calles"])
+@router.get(
+    "/calles",
+    response_model=list[CalleOut],
+    dependencies=[Depends(get_current_user)],
+    tags=["Calles"],
+)
 def listar_calles(solo_activas: bool = Query(default=True)):
     return vivienda_service.listar_calles(solo_activas=solo_activas)
 
@@ -139,6 +193,7 @@ def listar_calles(solo_activas: bool = Query(default=True)):
     "/calles",
     response_model=CalleOut,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_admin)],
     tags=["Calles"],
 )
 def crear_calle(payload: CalleCreate):
@@ -148,7 +203,12 @@ def crear_calle(payload: CalleCreate):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
 
-@router.put("/calles/{calle_id}", response_model=CalleOut, tags=["Calles"])
+@router.put(
+    "/calles/{calle_id}",
+    response_model=CalleOut,
+    dependencies=[Depends(require_admin)],
+    tags=["Calles"],
+)
 def actualizar_calle(calle_id: int, payload: CalleUpdate):
     try:
         calle = vivienda_service.actualizar_calle(calle_id, payload)
@@ -159,7 +219,11 @@ def actualizar_calle(calle_id: int, payload: CalleUpdate):
     return calle
 
 
-@router.delete("/calles/{calle_id}", tags=["Calles"])
+@router.delete(
+    "/calles/{calle_id}",
+    dependencies=[Depends(require_admin)],
+    tags=["Calles"],
+)
 def eliminar_calle(calle_id: int):
     try:
         eliminado = vivienda_service.eliminar_calle(calle_id)
@@ -171,12 +235,22 @@ def eliminar_calle(calle_id: int):
 
 
 # --- Viviendas ---
-@router.get("/viviendas", response_model=list[ViviendaOut], tags=["Viviendas"])
+@router.get(
+    "/viviendas",
+    response_model=list[ViviendaOut],
+    dependencies=[Depends(get_current_user)],
+    tags=["Viviendas"],
+)
 def listar_viviendas(calle_id: Optional[int] = Query(default=None)):
     return vivienda_service.listar_viviendas(calle_id=calle_id)
 
 
-@router.get("/viviendas/{vivienda_id}", response_model=ViviendaOut, tags=["Viviendas"])
+@router.get(
+    "/viviendas/{vivienda_id}",
+    response_model=ViviendaOut,
+    dependencies=[Depends(get_current_user)],
+    tags=["Viviendas"],
+)
 def obtener_vivienda(vivienda_id: int):
     vivienda = vivienda_service.obtener_vivienda(vivienda_id)
     if not vivienda:
@@ -188,6 +262,7 @@ def obtener_vivienda(vivienda_id: int):
     "/viviendas",
     response_model=ViviendaOut,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(get_current_user)],
     tags=["Viviendas"],
 )
 def crear_vivienda(payload: ViviendaCreate):
@@ -197,7 +272,12 @@ def crear_vivienda(payload: ViviendaCreate):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
 
-@router.put("/viviendas/{vivienda_id}", response_model=ViviendaOut, tags=["Viviendas"])
+@router.put(
+    "/viviendas/{vivienda_id}",
+    response_model=ViviendaOut,
+    dependencies=[Depends(get_current_user)],
+    tags=["Viviendas"],
+)
 def actualizar_vivienda(vivienda_id: int, payload: ViviendaUpdate):
     try:
         vivienda = vivienda_service.actualizar_vivienda(vivienda_id, payload)
@@ -208,7 +288,11 @@ def actualizar_vivienda(vivienda_id: int, payload: ViviendaUpdate):
     return vivienda
 
 
-@router.delete("/viviendas/{vivienda_id}", tags=["Viviendas"])
+@router.delete(
+    "/viviendas/{vivienda_id}",
+    dependencies=[Depends(require_admin)],
+    tags=["Viviendas"],
+)
 def eliminar_vivienda(vivienda_id: int):
     try:
         eliminado = vivienda_service.eliminar_vivienda(vivienda_id)
@@ -220,7 +304,12 @@ def eliminar_vivienda(vivienda_id: int):
 
 
 # --- Familias ---
-@router.get("/familias", response_model=list[FamiliaOut], tags=["Familias"])
+@router.get(
+    "/familias",
+    response_model=list[FamiliaOut],
+    dependencies=[Depends(get_current_user)],
+    tags=["Familias"],
+)
 def listar_familias(
     vivienda_id: Optional[int] = Query(default=None),
     solo_activas: bool = Query(default=True),
@@ -234,6 +323,7 @@ def listar_familias(
     "/familias",
     response_model=FamiliaOut,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(get_current_user)],
     tags=["Familias"],
 )
 def crear_familia(payload: FamiliaCreate):
@@ -243,7 +333,12 @@ def crear_familia(payload: FamiliaCreate):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
 
-@router.put("/familias/{familia_id}", response_model=FamiliaOut, tags=["Familias"])
+@router.put(
+    "/familias/{familia_id}",
+    response_model=FamiliaOut,
+    dependencies=[Depends(get_current_user)],
+    tags=["Familias"],
+)
 def actualizar_familia(familia_id: int, payload: FamiliaUpdate):
     familia = habitante_service.actualizar_familia(familia_id, payload)
     if not familia:
@@ -251,7 +346,11 @@ def actualizar_familia(familia_id: int, payload: FamiliaUpdate):
     return familia
 
 
-@router.delete("/familias/{familia_id}", tags=["Familias"])
+@router.delete(
+    "/familias/{familia_id}",
+    dependencies=[Depends(require_admin)],
+    tags=["Familias"],
+)
 def eliminar_familia(familia_id: int):
     try:
         eliminado = habitante_service.eliminar_familia(familia_id)
@@ -263,7 +362,12 @@ def eliminar_familia(familia_id: int):
 
 
 # --- Habitantes ---
-@router.get("/habitantes", response_model=list[HabitanteOut], tags=["Habitantes"])
+@router.get(
+    "/habitantes",
+    response_model=list[HabitanteOut],
+    dependencies=[Depends(get_current_user)],
+    tags=["Habitantes"],
+)
 def listar_habitantes(
     q: Optional[str] = Query(
         default=None, description="Buscar por nombre, apellido, cédula o calle"
@@ -288,7 +392,12 @@ def listar_habitantes(
     )
 
 
-@router.get("/habitantes/{habitante_id}", response_model=HabitanteOut, tags=["Habitantes"])
+@router.get(
+    "/habitantes/{habitante_id}",
+    response_model=HabitanteOut,
+    dependencies=[Depends(get_current_user)],
+    tags=["Habitantes"],
+)
 def obtener_habitante(habitante_id: int):
     habitante = habitante_service.obtener_habitante(habitante_id)
     if not habitante:
@@ -300,6 +409,7 @@ def obtener_habitante(habitante_id: int):
     "/habitantes",
     response_model=HabitanteOut,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(get_current_user)],
     tags=["Habitantes"],
 )
 def crear_habitante(payload: HabitanteCreate):
@@ -309,7 +419,12 @@ def crear_habitante(payload: HabitanteCreate):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
 
-@router.put("/habitantes/{habitante_id}", response_model=HabitanteOut, tags=["Habitantes"])
+@router.put(
+    "/habitantes/{habitante_id}",
+    response_model=HabitanteOut,
+    dependencies=[Depends(get_current_user)],
+    tags=["Habitantes"],
+)
 def actualizar_habitante(habitante_id: int, payload: HabitanteUpdate):
     try:
         habitante = habitante_service.actualizar_habitante(habitante_id, payload)
@@ -320,7 +435,11 @@ def actualizar_habitante(habitante_id: int, payload: HabitanteUpdate):
     return habitante
 
 
-@router.delete("/habitantes/{habitante_id}", tags=["Habitantes"])
+@router.delete(
+    "/habitantes/{habitante_id}",
+    dependencies=[Depends(require_admin)],
+    tags=["Habitantes"],
+)
 def eliminar_habitante(habitante_id: int):
     if not habitante_service.eliminar_habitante(habitante_id):
         raise HTTPException(status_code=404, detail="Habitante no encontrado.")
@@ -328,6 +447,10 @@ def eliminar_habitante(habitante_id: int):
 
 
 # --- Estadísticas ---
-@router.get("/estadisticas", tags=["Estadísticas"])
+@router.get(
+    "/estadisticas",
+    dependencies=[Depends(get_current_user)],
+    tags=["Estadísticas"],
+)
 def obtener_estadisticas():
     return habitante_service.obtener_estadisticas()

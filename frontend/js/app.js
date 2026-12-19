@@ -8,6 +8,7 @@ const BOMBONA_TIPOS = ["10 kg", "18 kg", "27 kg", "43 kg"];
 
 const state = {
   user: null,
+  token: null,
   currentView: "inicio",
   activeCalleId: null,
   selectedHabitante: null,
@@ -60,11 +61,21 @@ function formatApiError(data, fallback = "Error en la solicitud") {
 }
 
 async function api(url, opts = {}) {
-  const res = await fetch(url, {
-    headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
-    ...opts,
-  });
+  const headers = {
+    "Content-Type": "application/json",
+    ...(opts.headers || {}),
+  };
+  if (state.token) {
+    headers.Authorization = `Bearer ${state.token}`;
+  }
+  const res = await fetch(url, { ...opts, headers });
   const data = await res.json().catch(() => null);
+  if (res.status === 401 && url !== "/auth/login") {
+    logoutApp();
+    throw new Error(
+      formatApiError(data, "Sesión expirada. Inicia sesión nuevamente."),
+    );
+  }
   if (!res.ok) {
     throw new Error(formatApiError(data, `Error HTTP ${res.status}`));
   }
@@ -909,9 +920,11 @@ async function loadCatalogosView() {
 // ==========================================================================
 // Sesión y Eventos
 // ==========================================================================
-function enterApp(user) {
+function enterApp(user, token) {
   state.user = user;
+  state.token = token;
   sessionStorage.setItem("censo_user", JSON.stringify(user));
+  sessionStorage.setItem("censo_token", token);
   $("user-badge").textContent = `${user.username} (${user.rol})`;
   $("login-view").classList.add("hidden");
   $("app-panel").classList.remove("hidden");
@@ -920,7 +933,9 @@ function enterApp(user) {
 
 function logoutApp() {
   state.user = null;
+  state.token = null;
   sessionStorage.removeItem("censo_user");
+  sessionStorage.removeItem("censo_token");
   $("app-panel").classList.add("hidden");
   $("login-view").classList.remove("hidden");
   $("login-form").reset();
@@ -939,7 +954,7 @@ $("login-form").addEventListener("submit", async (e) => {
         password: $("login-pass").value,
       }),
     });
-    enterApp(res.usuario);
+    enterApp(res.usuario, res.access_token);
   } catch (err) {
     errEl.textContent = err.message;
     errEl.classList.remove("hidden");
@@ -1395,14 +1410,15 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// Restaurar sesión al recargar
-(function init() {
-  const saved = sessionStorage.getItem("censo_user");
-  if (saved) {
-    try {
-      enterApp(JSON.parse(saved));
-    } catch (_) {
-      sessionStorage.removeItem("censo_user");
-    }
+// Restaurar y validar sesión contra el backend al recargar
+(async function init() {
+  const savedToken = sessionStorage.getItem("censo_token");
+  if (!savedToken) return;
+  state.token = savedToken;
+  try {
+    const user = await api("/auth/me");
+    enterApp(user, savedToken);
+  } catch (_) {
+    logoutApp();
   }
 })();

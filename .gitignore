@@ -16,3 +16,4 @@ contexto_censo.txt
 Thumbs.db
 .vscode/
 .idea/
+.secret_key
