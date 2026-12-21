@@ -3,916 +3,1437 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CensoAcosta — Simple, Fácil y Ordenado</title>
+    <title>CensoAcosta — Control Censal Comunitario</title>
     <link rel="stylesheet" href="/css/styles.css" />
   </head>
   <body>
-    <!-- VISTA LOGIN -->
+    <!-- ======================================================================
+       VISTA LOGIN (PANTALLA DIVIDIDA)
+       ====================================================================== -->
     <section id="login-view" class="login-screen">
-      <div class="login-card">
-        <div class="login-header">
+      <div class="login-brand-panel">
+        <div class="login-brand-top">
           <div class="brand-mark">CA</div>
-          <h1>CensoAcosta</h1>
-          <p>Simple, Fácil y Ordenado</p>
+          <div>
+            <strong style="font-size: 1.08rem; display: block"
+              >CensoAcosta</strong
+            >
+            <span style="font-size: 0.78rem; color: #94a3b8"
+              >Gestión Censal Comunitaria</span
+            >
+          </div>
         </div>
-        <form id="login-form" class="stack">
-          <div class="form-group">
-            <label class="form-label" for="login-user">Usuario</label>
-            <input
-              id="login-user"
-              class="input"
-              type="text"
-              required
-              autocomplete="username"
-              placeholder="Ej: admin"
-            />
+
+        <div class="login-hero">
+          <h2>Simple, fácil y ordenado para tu comunidad.</h2>
+          <p>
+            Organiza el censo por calles, viviendas, núcleos familiares e
+            integrantes en un solo lugar, 100% local y listo para emitir
+            reportes en Excel y PDF.
+          </p>
+          <ul class="login-highlights">
+            <li>
+              <span class="dot"></span> Vista de cuaderno por calle, casa y
+              núcleos familiares
+            </li>
+            <li>
+              <span class="dot"></span> Control de servicios, bombonas de gas,
+              salud T(x) y misiones
+            </li>
+            <li>
+              <span class="dot"></span> Reporte Excel integral de 5 hojas y
+              respaldo seguro SQLite
+            </li>
+          </ul>
+        </div>
+
+        <div class="login-brand-foot">
+          CensoAcosta · Funcionamiento 100% local sin conexión a internet
+        </div>
+      </div>
+
+      <div class="login-form-panel">
+        <div class="login-card">
+          <div class="login-header">
+            <div class="brand-mark">CA</div>
+            <h1>Iniciar Sesión</h1>
+            <p>Ingresa tus credenciales para acceder al panel censal.</p>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="login-pass">Contraseña</label>
-            <input
-              id="login-pass"
-              class="input"
-              type="password"
-              required
-              autocomplete="current-password"
-              placeholder="••••••••"
-            />
-          </div>
-          <p id="login-error" class="alert alert-error hidden"></p>
-          <button type="submit" class="btn btn-primary btn-block">
-            Iniciar Sesión
-          </button>
-        </form>
+
+          <form id="login-form" class="stack">
+            <div class="form-group">
+              <label class="form-label" for="login-user">Usuario</label>
+              <input
+                id="login-user"
+                class="input"
+                type="text"
+                required
+                autocomplete="username"
+                placeholder="Ej: admin"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="login-pass">Contraseña</label>
+              <input
+                id="login-pass"
+                class="input"
+                type="password"
+                required
+                autocomplete="current-password"
+                placeholder="••••••••"
+              />
+            </div>
+            <p id="login-error" class="alert alert-error hidden"></p>
+            <button type="submit" class="btn btn-primary btn-block">
+              Entrar al Sistema
+            </button>
+          </form>
+        </div>
       </div>
     </section>
 
-    <!-- PANEL PRINCIPAL -->
+    <!-- ======================================================================
+       PANEL PRINCIPAL (SIDEBAR + TOPBAR + VISTAS)
+       ====================================================================== -->
     <div id="app-panel" class="app-shell hidden">
-      <header class="topbar">
-        <div class="topbar-inner">
-          <div class="brand">
+      <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+      <!-- SIDEBAR LATERAL -->
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-brand">
+          <div
+            class="brand-mark"
+            style="width: 38px; height: 38px; font-size: 0.95rem"
+          >
+            CA
+          </div>
+          <div style="min-width: 0">
+            <h1>CensoAcosta</h1>
+            <p id="header-sector">Simple, Fácil y Ordenado</p>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="nav-group-label">Panel General</div>
+          <button type="button" data-nav="inicio" class="nav-btn active">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="3" width="7" height="9" rx="1" />
+              <rect x="14" y="3" width="7" height="5" rx="1" />
+              <rect x="14" y="12" width="7" height="9" rx="1" />
+              <rect x="3" y="16" width="7" height="5" rx="1" />
+            </svg>
+            <span>Inicio</span>
+          </button>
+          <button type="button" data-nav="cuaderno" class="nav-btn">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"
+              />
+            </svg>
+            <span>Cuaderno por Calle</span>
+          </button>
+
+          <div class="nav-group-label">Registro Censal</div>
+          <button type="button" data-nav="reg-vivienda" class="nav-btn">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <path d="M9 22V12h6v10" />
+            </svg>
+            <span>Nueva Vivienda</span>
+          </button>
+          <button type="button" data-nav="reg-habitante" class="nav-btn">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <line x1="19" y1="8" x2="19" y2="14" />
+              <line x1="22" y1="11" x2="16" y2="11" />
+            </svg>
+            <span>Nuevo Habitante</span>
+          </button>
+
+          <div class="nav-group-label">Reportes y Sistema</div>
+          <button type="button" data-nav="documentos" class="nav-btn">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+              />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+            </svg>
+            <span>Documentos PDF</span>
+          </button>
+          <button type="button" data-nav="exportar" class="nav-btn">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Exportar y Respaldo</span>
+          </button>
+          <button type="button" data-nav="catalogos" class="nav-btn">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+              />
+            </svg>
+            <span>Catálogos y Config</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-user">
+            <div id="user-avatar" class="sidebar-user-avatar">AD</div>
+            <div class="sidebar-user-info">
+              <span id="user-name" class="sidebar-user-name">admin</span>
+              <span id="user-role" class="sidebar-user-role">admin</span>
+            </div>
+          </div>
+          <button
+            id="logout-btn"
+            type="button"
+            class="sidebar-logout"
+            title="Cerrar sesión"
+            aria-label="Cerrar sesión"
+          >
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- CONTENIDO PRINCIPAL -->
+      <div class="app-main">
+        <header class="topbar">
+          <div class="topbar-left">
             <button
               id="menu-toggle"
               type="button"
               class="menu-toggle"
-              aria-label="Menú"
+              aria-label="Abrir menú"
             >
-              ☰
-            </button>
-            <div>
-              <h1>Centro Acosta</h1>
-              <p id="header-sector">Simple, Fácil y Ordenado</p>
-            </div>
-          </div>
-
-          <nav class="nav-desktop">
-            <button type="button" data-nav="inicio" class="nav-btn active">
-              Inicio
-            </button>
-            <button type="button" data-nav="cuaderno" class="nav-btn">
-              Cuaderno
-            </button>
-            <button type="button" data-nav="reg-vivienda" class="nav-btn">
-              + Vivienda
-            </button>
-            <button type="button" data-nav="reg-habitante" class="nav-btn">
-              + Habitante
-            </button>
-            <button type="button" data-nav="catalogos" class="nav-btn">
-              Catálogos
-            </button>
-            <button type="button" data-nav="documentos" class="nav-btn">
-              Documentos
-            </button>
-            <button type="button" data-nav="exportar" class="nav-btn">
-              Exportar
-            </button>
-          </nav>
-
-          <div class="user-area">
-            <span id="user-badge" class="user-badge"></span>
-            <button id="logout-btn" type="button" class="btn btn-danger btn-sm">
-              Salir
-            </button>
-          </div>
-        </div>
-
-        <nav id="mobile-nav" class="nav-mobile hidden">
-          <button type="button" data-nav="inicio" class="nav-btn active">
-            Inicio
-          </button>
-          <button type="button" data-nav="cuaderno" class="nav-btn">
-            Cuaderno (Por Calle)
-          </button>
-          <button type="button" data-nav="reg-vivienda" class="nav-btn">
-            + Registrar Vivienda
-          </button>
-          <button type="button" data-nav="reg-habitante" class="nav-btn">
-            + Registrar Habitante
-          </button>
-          <button type="button" data-nav="catalogos" class="nav-btn">
-            Catálogos y Config
-          </button>
-          <button type="button" data-nav="documentos" class="nav-btn">
-            Documentos
-          </button>
-          <button type="button" data-nav="exportar" class="nav-btn">
-            Exportar
-          </button>
-        </nav>
-      </header>
-
-      <main class="main-content">
-        <!-- ================================================================
-           VISTA 1: INICIO (ESTADÍSTICAS + PADRÓN CON FILTROS)
-           ================================================================ -->
-        <section id="view-inicio" class="stack">
-          <div class="stats-grid">
-            <div class="stat-card blue">
-              <p class="stat-label">Viviendas</p>
-              <p id="stat-viviendas" class="stat-value">0</p>
-              <p id="stat-viviendas-sub" class="stat-sub">
-                Habitadas: 0 · Baldíos: 0
-              </p>
-            </div>
-            <div class="stat-card green">
-              <p class="stat-label">Familias</p>
-              <p id="stat-familias" class="stat-value">0</p>
-              <p id="stat-calles-sub" class="stat-sub">Calles activas: 0</p>
-            </div>
-            <div class="stat-card indigo">
-              <p class="stat-label">Habitantes</p>
-              <p id="stat-habitantes" class="stat-value">0</p>
-              <p id="stat-demo-sub" class="stat-sub">
-                Mayores 60+: 0 · Menores: 0
-              </p>
-            </div>
-            <div class="stat-card amber">
-              <p class="stat-label">Casos Prioritarios</p>
-              <p id="stat-prioritarios" class="stat-value">0</p>
-              <p id="stat-bombonas-sub" class="stat-sub">Gas: sin registros</p>
-            </div>
-          </div>
-
-          <!-- RESUMEN DE MISIONES -->
-          <div id="stats-misiones-bar" class="card hidden">
-            <div class="card-body row-wrap">
-              <span class="text-xs font-bold text-muted"
-                >MISIONES / PENSIONES:</span
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
               >
-              <div id="stats-misiones-chips" class="row-wrap"></div>
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+            <div class="topbar-title-wrap">
+              <h2 id="topbar-title" class="topbar-title">
+                Resumen Comunitario
+              </h2>
+              <p id="topbar-subtitle" class="topbar-subtitle">
+                Indicadores generales, gráficos y padrón de habitantes
+              </p>
             </div>
           </div>
 
-          <!-- FILTROS -->
-          <div class="filter-bar">
-            <input
-              id="search-input"
-              class="input search-grow"
-              type="text"
-              placeholder="Buscar por nombre, apellido, cédula o calle..."
-            />
-            <select id="filter-calle" class="select" style="max-width: 210px">
-              <option value="">Todas las calles</option>
-            </select>
-            <select id="filter-mision" class="select" style="max-width: 220px">
-              <option value="">Todas las misiones</option>
-            </select>
-            <label class="checkbox-label">
-              <input id="filter-jefe" type="checkbox" />
-              Solo jefes
-            </label>
-            <label class="checkbox-label">
-              <input id="filter-prioritario" type="checkbox" />
-              Prioritarios
-            </label>
+          <div class="topbar-actions">
+            <button
+              id="theme-toggle"
+              type="button"
+              class="btn-icon"
+              title="Cambiar tema claro/oscuro"
+              aria-label="Cambiar tema"
+            >
+              <svg
+                id="theme-icon-sun"
+                class="hidden"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="5" />
+                <line x1="12" y1="1" x2="12" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="23" />
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                <line x1="1" y1="12" x2="3" y2="12" />
+                <line x1="21" y1="12" x2="23" y2="12" />
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+              </svg>
+              <svg
+                id="theme-icon-moon"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            </button>
+            <button
+              id="btn-quick-export"
+              type="button"
+              class="btn btn-secondary btn-sm"
+            >
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Excel
+            </button>
           </div>
+        </header>
 
-          <!-- TABLA DE HABITANTES -->
-          <div class="card">
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Nombre Completo</th>
-                    <th>Cédula / Edad</th>
-                    <th>Calle / Casa</th>
-                    <th>Salud y T(x)</th>
-                    <th>Misiones</th>
-                    <th class="text-right">Rol</th>
-                  </tr>
-                </thead>
-                <tbody id="habitantes-tbody"></tbody>
-              </table>
-            </div>
-            <p id="habitantes-empty" class="empty-state hidden">
-              No se encontraron habitantes con los filtros actuales.
-            </p>
-          </div>
-        </section>
-
-        <!-- ================================================================
-           VISTA 2: CUADERNO (CALLE -> CASA -> FAMILIAS -> INTEGRANTES)
-           ================================================================ -->
-        <section id="view-cuaderno" class="stack hidden">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2>Cuaderno por Calle</h2>
-                <p class="text-xs text-muted" style="margin: 0.2rem 0 0">
-                  Vista jerárquica de viviendas, servicios, núcleos familiares e
-                  integrantes.
+        <main class="main-content">
+          <!-- ================================================================
+             VISTA 1: INICIO (KPIs + GRÁFICOS OFFLINE + PADRÓN)
+             ================================================================ -->
+          <section id="view-inicio" class="stack">
+            <div class="stats-grid">
+              <div class="stat-card blue">
+                <div class="stat-top">
+                  <p class="stat-label">Viviendas</p>
+                  <span class="stat-icon">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+                      />
+                      <polyline points="9 22 9 12 15 12 15 22" />
+                    </svg>
+                  </span>
+                </div>
+                <p id="stat-viviendas" class="stat-value">0</p>
+                <p id="stat-viviendas-sub" class="stat-sub">
+                  Habitadas: 0 · Baldíos: 0
                 </p>
               </div>
-              <button
-                id="btn-cuaderno-nueva-viv"
-                type="button"
-                class="btn btn-primary btn-sm"
-              >
-                + Nueva Vivienda aquí
-              </button>
+
+              <div class="stat-card green">
+                <div class="stat-top">
+                  <p class="stat-label">Familias</p>
+                  <span class="stat-icon">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                  </span>
+                </div>
+                <p id="stat-familias" class="stat-value">0</p>
+                <p id="stat-calles-sub" class="stat-sub">Calles activas: 0</p>
+              </div>
+
+              <div class="stat-card indigo">
+                <div class="stat-top">
+                  <p class="stat-label">Habitantes</p>
+                  <span class="stat-icon">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                      <circle cx="12" cy="7" r="4" />
+                    </svg>
+                  </span>
+                </div>
+                <p id="stat-habitantes" class="stat-value">0</p>
+                <p id="stat-demo-sub" class="stat-sub">
+                  Mayores 60+: 0 · Menores: 0
+                </p>
+              </div>
+
+              <div class="stat-card amber">
+                <div class="stat-top">
+                  <p class="stat-label">Prioritarios Salud</p>
+                  <span class="stat-icon">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                    </svg>
+                  </span>
+                </div>
+                <p id="stat-prioritarios" class="stat-value">0</p>
+                <p id="stat-bombonas-sub" class="stat-sub">
+                  Gas: sin registros
+                </p>
+              </div>
             </div>
-            <div class="card-body">
-              <div id="cuaderno-street-tabs" class="street-tabs"></div>
-            </div>
-          </div>
 
-          <div id="cuaderno-houses" class="house-list"></div>
-        </section>
-
-        <!-- ================================================================
-           VISTA 3: REGISTRAR / EDITAR VIVIENDA
-           ================================================================ -->
-        <section id="view-reg-vivienda" class="hidden">
-          <div class="card" style="max-width: 860px; margin: 0 auto">
-            <div class="card-header">
-              <h2 id="viv-form-title">Registrar Vivienda</h2>
-              <button
-                id="viv-cancel-edit"
-                type="button"
-                class="btn btn-secondary btn-sm hidden"
-              >
-                Cancelar edición
-              </button>
-            </div>
-            <div class="card-body">
-              <form id="form-vivienda" class="form-grid">
-                <input id="viv-edit-id" type="hidden" value="" />
-
-                <div class="form-group">
-                  <label class="form-label" for="viv-calle">Calle *</label>
-                  <select id="viv-calle" class="select" required></select>
+            <!-- PANELES VISUALES DE ESTADÍSTICAS -->
+            <div class="charts-grid">
+              <div class="card">
+                <div class="card-header">
+                  <h3>Estado de Viviendas y Demografía</h3>
+                  <span class="text-xs text-muted">Resumen en tiempo real</span>
                 </div>
-                <div class="form-group">
-                  <label class="form-label" for="viv-numero"
-                    >N° de Casa / Parcela *</label
+                <div class="card-body">
+                  <div
+                    class="text-xs font-bold text-muted"
+                    style="margin-bottom: 0.45rem"
                   >
-                  <input
-                    id="viv-numero"
-                    class="input"
-                    type="text"
-                    required
-                    placeholder="Ej: 1, 2, 12-A"
-                  />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="viv-estado"
-                    >Estado del Inmueble *</label
-                  >
-                  <select id="viv-estado" class="select" required>
-                    <option value="Casa Habitada">Casa Habitada</option>
-                    <option value="Casa Deshabitada">Casa Deshabitada</option>
-                    <option value="Terreno Baldío">Terreno Baldío</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="viv-docs"
-                    >Documentos de la Casa</label
-                  >
-                  <input
-                    id="viv-docs"
-                    class="input"
-                    type="text"
-                    placeholder="Ej: Título supletorio, Compra-venta"
-                  />
-                </div>
+                    OCUPACIÓN DE INMUEBLES
+                  </div>
+                  <div id="chart-viv-bar" class="segmented-bar"></div>
+                  <div id="chart-viv-legend" class="legend-row"></div>
 
-                <!-- SERVICIOS -->
-                <div class="col-span-full">
-                  <p class="form-section-title">Servicios Públicos</p>
-                </div>
-                <div class="col-span-full services-grid">
-                  <label class="checkbox-label">
-                    <input id="viv-corp-contrato" type="checkbox" />
-                    Corpoelec: Tiene contrato
-                  </label>
-                  <label class="checkbox-label">
-                    <input id="viv-corp-medidor" type="checkbox" />
-                    Corpoelec: Tiene medidor
-                  </label>
-                  <label class="checkbox-label">
-                    <input id="viv-hidro-contrato" type="checkbox" />
-                    Hidrofalcón: Tiene contrato
-                  </label>
-                  <label class="checkbox-label">
-                    <input id="viv-hidro-medidor" type="checkbox" />
-                    Hidrofalcón: Tiene medidor
-                  </label>
-                </div>
-
-                <div class="form-group">
-                  <label class="form-label" for="viv-tanque-cant"
-                    >Tanques de Agua (Cantidad)</label
-                  >
-                  <input
-                    id="viv-tanque-cant"
-                    class="input"
-                    type="number"
-                    min="0"
-                    value="0"
-                  />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="viv-tanque-litros"
-                    >Capacidad Total de Agua (Litros)</label
-                  >
-                  <input
-                    id="viv-tanque-litros"
-                    class="input"
-                    type="number"
-                    min="0"
-                    value="0"
-                    placeholder="Ej: 2000"
-                  />
-                </div>
-
-                <!-- BOMBONAS DINÁMICAS -->
-                <div class="col-span-full">
-                  <div class="repeater-box">
-                    <div class="row-between">
-                      <span class="form-label"
-                        >Bombonas de Gas (puedes añadir varios tamaños)</span
-                      >
-                      <button
-                        id="btn-add-bombona"
-                        type="button"
-                        class="btn btn-secondary btn-sm"
-                      >
-                        + Agregar bombona
-                      </button>
+                  <div class="donut-section">
+                    <div class="donut-wrap">
+                      <svg
+                        id="chart-demo-donut"
+                        width="96"
+                        height="96"
+                        viewBox="0 0 100 100"
+                      ></svg>
+                      <div class="donut-center">
+                        <strong id="chart-demo-total">0</strong>
+                        <span>Personas</span>
+                      </div>
                     </div>
-                    <div id="viv-bombonas-list" class="repeater-list"></div>
+                    <div id="chart-demo-metrics" class="demo-metrics"></div>
                   </div>
                 </div>
+              </div>
 
-                <div class="form-group col-span-full">
-                  <label class="form-label" for="viv-obs"
-                    >Observaciones de la Vivienda</label
+              <div class="card">
+                <div class="card-header">
+                  <h3>Población por Calle y Gas Doméstico</h3>
+                  <span class="text-xs text-muted"
+                    >Distribución territorial</span
                   >
-                  <textarea
-                    id="viv-obs"
-                    class="textarea"
-                    placeholder="Notas adicionales, averías o referencias..."
-                  ></textarea>
                 </div>
-
-                <div
-                  class="col-span-full row-between"
-                  style="padding-top: 0.4rem"
-                >
-                  <span id="viv-msg" class="text-sm"></span>
-                  <button
-                    id="viv-submit-btn"
-                    type="submit"
-                    class="btn btn-primary"
-                  >
-                    Guardar Vivienda
-                  </button>
+                <div class="card-body">
+                  <div id="chart-calles-bars" class="bar-list"></div>
+                  <div id="chart-gas-grid" class="gas-mini-grid"></div>
                 </div>
-              </form>
+              </div>
             </div>
-          </div>
-        </section>
 
-        <!-- ================================================================
-           VISTA 4: REGISTRAR / EDITAR HABITANTE
-           ================================================================ -->
-        <section id="view-reg-habitante" class="hidden">
-          <div class="card" style="max-width: 1020px; margin: 0 auto">
-            <div class="card-header">
-              <h2 id="hab-form-title">Registrar Habitante</h2>
-              <button
-                id="hab-cancel-edit"
-                type="button"
-                class="btn btn-secondary btn-sm hidden"
+            <!-- RESUMEN DE MISIONES (CLICKEABLE PARA FILTRAR) -->
+            <div id="stats-misiones-bar" class="card hidden">
+              <div class="card-body row-wrap">
+                <span class="text-xs font-bold text-muted"
+                  >MISIONES / PENSIONES (clic para filtrar):</span
+                >
+                <div id="stats-misiones-chips" class="row-wrap"></div>
+              </div>
+            </div>
+
+            <!-- BARRA DE FILTROS -->
+            <div class="filter-bar">
+              <div class="search-box">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input
+                  id="search-input"
+                  class="input"
+                  type="text"
+                  placeholder="Buscar por nombre, apellido, cédula o calle..."
+                />
+              </div>
+              <select id="filter-calle" class="select" style="max-width: 205px">
+                <option value="">Todas las calles</option>
+              </select>
+              <select
+                id="filter-mision"
+                class="select"
+                style="max-width: 215px"
               >
-                Cancelar edición
+                <option value="">Todas las misiones</option>
+              </select>
+              <label class="checkbox-label">
+                <input id="filter-jefe" type="checkbox" />
+                Solo jefes
+              </label>
+              <label class="checkbox-label">
+                <input id="filter-prioritario" type="checkbox" />
+                Prioritarios
+              </label>
+              <button
+                id="btn-clear-filters"
+                type="button"
+                class="btn btn-ghost btn-sm hidden"
+              >
+                Limpiar
               </button>
             </div>
-            <div class="card-body">
-              <form id="form-habitante" class="form-grid-3">
-                <input id="hab-edit-id" type="hidden" value="" />
 
-                <!-- UBICACIÓN -->
-                <div class="form-group">
-                  <label class="form-label" for="hab-vivienda"
-                    >Vivienda *</label
-                  >
-                  <select id="hab-vivienda" class="select" required></select>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="hab-familia"
-                    >Núcleo Familiar *</label
-                  >
-                  <select id="hab-familia" class="select" required></select>
-                </div>
-                <div id="new-familia-wrap" class="form-group hidden">
-                  <label class="form-label" for="hab-new-familia"
-                    >Nombre del Nuevo Núcleo *</label
-                  >
-                  <input
-                    id="hab-new-familia"
-                    class="input"
-                    type="text"
-                    placeholder="Ej: Familia Pérez"
-                  />
-                </div>
+            <!-- TABLA DE HABITANTES -->
+            <div class="card">
+              <div class="card-header">
+                <h3>Padrón de Habitantes</h3>
+                <span
+                  id="habitantes-count-badge"
+                  class="badge badge-slate tabular"
+                  >0 registros</span
+                >
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Persona / Núcleo</th>
+                      <th>Cédula / Edad</th>
+                      <th>Ubicación</th>
+                      <th>Salud y T(x)</th>
+                      <th>Misiones</th>
+                      <th class="text-right">Rol</th>
+                    </tr>
+                  </thead>
+                  <tbody id="habitantes-tbody"></tbody>
+                </table>
+              </div>
+              <div id="habitantes-empty" class="empty-state hidden">
+                <svg
+                  width="36"
+                  height="36"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <span
+                  >No se encontraron habitantes con los filtros actuales.</span
+                >
+              </div>
+            </div>
+          </section>
 
-                <!-- DATOS PERSONALES -->
-                <div class="col-span-full">
-                  <p class="form-section-title">Datos Personales</p>
+          <!-- ================================================================
+             VISTA 2: CUADERNO (CALLE -> CASA -> FAMILIAS -> INTEGRANTES)
+             ================================================================ -->
+          <section id="view-cuaderno" class="stack hidden">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Cuaderno por Calle</h2>
+                  <p class="text-xs text-muted" style="margin: 0.2rem 0 0">
+                    Vista jerárquica de viviendas, servicios, núcleos familiares
+                    e integrantes.
+                  </p>
                 </div>
-                <div class="form-group">
-                  <label class="form-label" for="hab-nombres">Nombres *</label>
-                  <input id="hab-nombres" class="input" type="text" required />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="hab-apellidos"
-                    >Apellidos *</label
+                <div class="row-wrap">
+                  <button
+                    id="btn-cuaderno-toggle-all"
+                    type="button"
+                    class="btn btn-secondary btn-sm"
                   >
-                  <input
-                    id="hab-apellidos"
-                    class="input"
-                    type="text"
-                    required
-                  />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="hab-cedula"
-                    >Cédula (dejar vacía en menores sin C.I.)</label
+                    Colapsar casas
+                  </button>
+                  <button
+                    id="btn-cuaderno-nueva-viv"
+                    type="button"
+                    class="btn btn-primary btn-sm"
                   >
-                  <div class="row">
-                    <select id="hab-nac" class="select" style="width: 72px">
-                      <option value="V">V</option>
-                      <option value="E">E</option>
-                    </select>
+                    + Nueva Vivienda aquí
+                  </button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div id="cuaderno-street-tabs" class="street-tabs"></div>
+              </div>
+            </div>
+
+            <div id="cuaderno-houses" class="house-list"></div>
+          </section>
+
+          <!-- ================================================================
+             VISTA 3: REGISTRAR / EDITAR VIVIENDA
+             ================================================================ -->
+          <section id="view-reg-vivienda" class="hidden">
+            <div class="card" style="max-width: 880px; margin: 0 auto">
+              <div class="card-header">
+                <h2 id="viv-form-title">Registrar Vivienda</h2>
+                <button
+                  id="viv-cancel-edit"
+                  type="button"
+                  class="btn btn-secondary btn-sm hidden"
+                >
+                  Cancelar edición
+                </button>
+              </div>
+              <div class="card-body">
+                <form id="form-vivienda" class="form-grid">
+                  <input id="viv-edit-id" type="hidden" value="" />
+
+                  <div class="form-group">
+                    <label class="form-label" for="viv-calle">Calle *</label>
+                    <select id="viv-calle" class="select" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="viv-numero"
+                      >N° de Casa / Parcela *</label
+                    >
                     <input
-                      id="hab-cedula"
+                      id="viv-numero"
                       class="input"
                       type="text"
-                      placeholder="Ej: 16.196.008"
+                      required
+                      placeholder="Ej: 1, 2, 12-A"
                     />
                   </div>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="hab-fnac"
-                    >Fecha de Nacimiento *</label
+                  <div class="form-group">
+                    <label class="form-label" for="viv-estado"
+                      >Estado del Inmueble *</label
+                    >
+                    <select id="viv-estado" class="select" required>
+                      <option value="Casa Habitada">Casa Habitada</option>
+                      <option value="Casa Deshabitada">Casa Deshabitada</option>
+                      <option value="Terreno Baldío">Terreno Baldío</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="viv-docs"
+                      >Documentos de la Casa</label
+                    >
+                    <input
+                      id="viv-docs"
+                      class="input"
+                      type="text"
+                      placeholder="Ej: Título supletorio, Compra-venta"
+                    />
+                  </div>
+
+                  <!-- SERVICIOS -->
+                  <div class="col-span-full">
+                    <p class="form-section-title">Servicios Públicos</p>
+                  </div>
+                  <div class="col-span-full services-grid">
+                    <label class="checkbox-label">
+                      <input id="viv-corp-contrato" type="checkbox" />
+                      Corpoelec: Tiene contrato
+                    </label>
+                    <label class="checkbox-label">
+                      <input id="viv-corp-medidor" type="checkbox" />
+                      Corpoelec: Tiene medidor
+                    </label>
+                    <label class="checkbox-label">
+                      <input id="viv-hidro-contrato" type="checkbox" />
+                      Hidrofalcón: Tiene contrato
+                    </label>
+                    <label class="checkbox-label">
+                      <input id="viv-hidro-medidor" type="checkbox" />
+                      Hidrofalcón: Tiene medidor
+                    </label>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="viv-tanque-cant"
+                      >Tanques de Agua (Cantidad)</label
+                    >
+                    <input
+                      id="viv-tanque-cant"
+                      class="input"
+                      type="number"
+                      min="0"
+                      value="0"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="viv-tanque-litros"
+                      >Capacidad Total de Agua (Litros)</label
+                    >
+                    <input
+                      id="viv-tanque-litros"
+                      class="input"
+                      type="number"
+                      min="0"
+                      value="0"
+                      placeholder="Ej: 2000"
+                    />
+                  </div>
+
+                  <!-- BOMBONAS DINÁMICAS -->
+                  <div class="col-span-full">
+                    <div class="repeater-box">
+                      <div class="row-between">
+                        <span class="form-label"
+                          >Bombonas de Gas (puedes añadir varios tamaños)</span
+                        >
+                        <button
+                          id="btn-add-bombona"
+                          type="button"
+                          class="btn btn-secondary btn-sm"
+                        >
+                          + Agregar bombona
+                        </button>
+                      </div>
+                      <div id="viv-bombonas-list" class="repeater-list"></div>
+                    </div>
+                  </div>
+
+                  <div class="form-group col-span-full">
+                    <label class="form-label" for="viv-obs"
+                      >Observaciones de la Vivienda</label
+                    >
+                    <textarea
+                      id="viv-obs"
+                      class="textarea"
+                      placeholder="Notas adicionales, averías o referencias..."
+                    ></textarea>
+                  </div>
+
+                  <div
+                    class="col-span-full row-between"
+                    style="padding-top: 0.4rem"
                   >
-                  <input id="hab-fnac" class="input" type="date" required />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="hab-sexo">Sexo *</label>
-                  <select id="hab-sexo" class="select" required>
-                    <option value="M">Masculino</option>
-                    <option value="F">Femenino</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="hab-parentesco"
-                    >Parentesco *</label
+                    <span id="viv-msg" class="text-sm"></span>
+                    <button
+                      id="viv-submit-btn"
+                      type="submit"
+                      class="btn btn-primary"
+                    >
+                      Guardar Vivienda
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- ================================================================
+             VISTA 4: REGISTRAR / EDITAR HABITANTE
+             ================================================================ -->
+          <section id="view-reg-habitante" class="hidden">
+            <div class="card" style="max-width: 1040px; margin: 0 auto">
+              <div class="card-header">
+                <h2 id="hab-form-title">Registrar Habitante</h2>
+                <button
+                  id="hab-cancel-edit"
+                  type="button"
+                  class="btn btn-secondary btn-sm hidden"
+                >
+                  Cancelar edición
+                </button>
+              </div>
+              <div class="card-body">
+                <form id="form-habitante" class="form-grid-3">
+                  <input id="hab-edit-id" type="hidden" value="" />
+
+                  <!-- UBICACIÓN -->
+                  <div class="form-group">
+                    <label class="form-label" for="hab-vivienda"
+                      >Vivienda *</label
+                    >
+                    <select id="hab-vivienda" class="select" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="hab-familia"
+                      >Núcleo Familiar *</label
+                    >
+                    <select id="hab-familia" class="select" required></select>
+                  </div>
+                  <div id="new-familia-wrap" class="form-group hidden">
+                    <label class="form-label" for="hab-new-familia"
+                      >Nombre del Nuevo Núcleo *</label
+                    >
+                    <input
+                      id="hab-new-familia"
+                      class="input"
+                      type="text"
+                      placeholder="Ej: Familia Pérez"
+                    />
+                  </div>
+
+                  <!-- DATOS PERSONALES -->
+                  <div class="col-span-full">
+                    <p class="form-section-title">Datos Personales</p>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="hab-nombres"
+                      >Nombres *</label
+                    >
+                    <input
+                      id="hab-nombres"
+                      class="input"
+                      type="text"
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="hab-apellidos"
+                      >Apellidos *</label
+                    >
+                    <input
+                      id="hab-apellidos"
+                      class="input"
+                      type="text"
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="hab-cedula"
+                      >Cédula (dejar vacía en menores sin C.I.)</label
+                    >
+                    <div class="row">
+                      <select id="hab-nac" class="select" style="width: 72px">
+                        <option value="V">V</option>
+                        <option value="E">E</option>
+                      </select>
+                      <input
+                        id="hab-cedula"
+                        class="input"
+                        type="text"
+                        placeholder="Ej: 16.196.008"
+                      />
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="hab-fnac"
+                      >Fecha de Nacimiento *</label
+                    >
+                    <input id="hab-fnac" class="input" type="date" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="hab-sexo">Sexo *</label>
+                    <select id="hab-sexo" class="select" required>
+                      <option value="M">Masculino</option>
+                      <option value="F">Femenino</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="hab-parentesco"
+                      >Parentesco *</label
+                    >
+                    <input
+                      id="hab-parentesco"
+                      class="input"
+                      type="text"
+                      required
+                      list="parentesco-opts"
+                      placeholder="Ej: Jefe de Familia, Hija, Nieto"
+                    />
+                    <datalist id="parentesco-opts">
+                      <option value="Jefe de Familia"></option>
+                      <option value="Cónyuge"></option>
+                      <option value="Hijo/a"></option>
+                      <option value="Nieto/a"></option>
+                      <option value="Madre / Padre"></option>
+                      <option value="Hermano/a"></option>
+                      <option value="Integrante"></option>
+                    </datalist>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="hab-telefono"
+                      >Teléfono</label
+                    >
+                    <input
+                      id="hab-telefono"
+                      class="input"
+                      type="text"
+                      placeholder="Ej: 0414-0000000"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="hab-ocupacion"
+                      >Ocupación</label
+                    >
+                    <input
+                      id="hab-ocupacion"
+                      class="input"
+                      type="text"
+                      placeholder="Ej: Ama de casa, Estudiante, Técnico"
+                    />
+                  </div>
+                  <div
+                    class="form-group"
+                    style="justify-content: flex-end; padding-bottom: 0.4rem"
                   >
+                    <label class="checkbox-label font-semibold">
+                      <input id="hab-jefe" type="checkbox" />
+                      Es Jefe de Familia (único por núcleo)
+                    </label>
+                  </div>
+
+                  <!-- EDUCACIÓN Y ELECTORAL -->
+                  <div class="col-span-full">
+                    <p class="form-section-title">
+                      Educación y Registro Electoral
+                    </p>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="hab-grado"
+                      >Grado de Instrucción</label
+                    >
+                    <input
+                      id="hab-grado"
+                      class="input"
+                      type="text"
+                      list="grado-opts"
+                      placeholder="Ej: Primaria, Bachiller, Universitaria"
+                    />
+                    <datalist id="grado-opts">
+                      <option value="Preescolar"></option>
+                      <option value="Primaria"></option>
+                      <option value="Secundaria"></option>
+                      <option value="Bachiller"></option>
+                      <option value="TSU"></option>
+                      <option value="Universitaria"></option>
+                      <option value="Ninguno"></option>
+                    </datalist>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="hab-institucion"
+                      >Colegio / Institución Educativa</label
+                    >
+                    <input
+                      id="hab-institucion"
+                      class="input"
+                      type="text"
+                      placeholder="Ej: Escuela Básica..."
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="hab-cv"
+                      >Centro de Votación</label
+                    >
+                    <select id="hab-cv" class="select">
+                      <option value="">Ninguno / No inscrito</option>
+                    </select>
+                  </div>
+                  <div class="form-group col-span-full">
+                    <label class="form-label" for="hab-obs-electoral"
+                      >Observación Electoral</label
+                    >
+                    <input
+                      id="hab-obs-electoral"
+                      class="input"
+                      type="text"
+                      list="electoral-opts"
+                      placeholder="Ej: Votante activo, Op, Menor de edad"
+                    />
+                    <datalist id="electoral-opts">
+                      <option value="Votante activo"></option>
+                      <option value="Op"></option>
+                      <option value="Menor de edad"></option>
+                      <option value="No inscrito"></option>
+                    </datalist>
+                  </div>
+
+                  <!-- SALUD DINÁMICA -->
+                  <div class="col-span-full">
+                    <p class="form-section-title">
+                      Condiciones de Salud y Tratamiento T(x)
+                    </p>
+                  </div>
+                  <div class="col-span-full">
+                    <div class="repeater-box">
+                      <div class="row-between">
+                        <span class="form-label"
+                          >Si está sano, deja esta lista vacía. Puedes añadir
+                          varias condiciones.</span
+                        >
+                        <button
+                          id="btn-add-salud"
+                          type="button"
+                          class="btn btn-secondary btn-sm"
+                        >
+                          + Agregar condición
+                        </button>
+                      </div>
+                      <div id="hab-salud-list" class="repeater-list"></div>
+                    </div>
+                  </div>
+
+                  <!-- MISIONES MÚLTIPLES -->
+                  <div class="col-span-full">
+                    <p class="form-section-title">
+                      Misiones, Pensiones y Programas (selección múltiple)
+                    </p>
+                  </div>
+                  <div class="col-span-full">
+                    <div id="hab-misiones-grid" class="misiones-grid"></div>
+                  </div>
+
+                  <div
+                    class="col-span-full row-between"
+                    style="padding-top: 0.4rem"
+                  >
+                    <span id="hab-msg" class="text-sm"></span>
+                    <button
+                      id="hab-submit-btn"
+                      type="submit"
+                      class="btn btn-primary"
+                    >
+                      Guardar Habitante
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- ================================================================
+             VISTA 5: CATÁLOGOS Y CONFIGURACIÓN
+             ================================================================ -->
+          <section id="view-catalogos" class="catalog-grid hidden">
+            <div class="card">
+              <div class="card-header">
+                <h3>Calles / Sectores</h3>
+              </div>
+              <div class="card-body">
+                <form id="form-calle" class="row">
                   <input
-                    id="hab-parentesco"
+                    id="cat-calle-nombre"
                     class="input"
                     type="text"
                     required
-                    list="parentesco-opts"
-                    placeholder="Ej: Jefe de Familia, Hija, Nieto"
+                    placeholder="Ej: Avenida Principal, Las Palmas"
                   />
-                  <datalist id="parentesco-opts">
-                    <option value="Jefe de Familia"></option>
-                    <option value="Cónyuge"></option>
-                    <option value="Hijo/a"></option>
-                    <option value="Nieto/a"></option>
-                    <option value="Madre / Padre"></option>
-                    <option value="Hermano/a"></option>
-                    <option value="Integrante"></option>
-                  </datalist>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="hab-telefono">Teléfono</label>
-                  <input
-                    id="hab-telefono"
-                    class="input"
-                    type="text"
-                    placeholder="Ej: 0414-0000000"
-                  />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="hab-ocupacion"
-                    >Ocupación</label
-                  >
-                  <input
-                    id="hab-ocupacion"
-                    class="input"
-                    type="text"
-                    placeholder="Ej: Ama de casa, Estudiante, Técnico"
-                  />
-                </div>
-                <div
-                  class="form-group"
-                  style="justify-content: flex-end; padding-bottom: 0.4rem"
-                >
-                  <label class="checkbox-label font-semibold">
-                    <input id="hab-jefe" type="checkbox" />
-                    Es Jefe de Familia (único por núcleo)
-                  </label>
-                </div>
+                  <button type="submit" class="btn btn-primary btn-sm">
+                    Agregar
+                  </button>
+                </form>
+                <ul id="cat-calles-list" class="catalog-list"></ul>
+              </div>
+            </div>
 
-                <!-- EDUCACIÓN Y ELECTORAL -->
-                <div class="col-span-full">
-                  <p class="form-section-title">
-                    Educación y Registro Electoral
-                  </p>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="hab-grado"
-                    >Grado de Instrucción</label
-                  >
+            <div class="card">
+              <div class="card-header">
+                <h3>Misiones y Pensiones</h3>
+              </div>
+              <div class="card-body">
+                <form id="form-mision" class="row-wrap">
                   <input
-                    id="hab-grado"
+                    id="cat-mision-nombre"
                     class="input"
+                    style="flex: 1 1 160px"
                     type="text"
-                    list="grado-opts"
-                    placeholder="Ej: Primaria, Bachiller, Universitaria"
+                    required
+                    placeholder="Nombre de misión o pensión"
                   />
-                  <datalist id="grado-opts">
-                    <option value="Preescolar"></option>
-                    <option value="Primaria"></option>
-                    <option value="Secundaria"></option>
-                    <option value="Bachiller"></option>
-                    <option value="TSU"></option>
-                    <option value="Universitaria"></option>
-                    <option value="Ninguno"></option>
-                  </datalist>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="hab-institucion"
-                    >Colegio / Institución Educativa</label
+                  <select
+                    id="cat-mision-tipo"
+                    class="select"
+                    style="width: 130px"
                   >
+                    <option value="Misión">Misión</option>
+                    <option value="Pensión">Pensión</option>
+                    <option value="Programa">Programa</option>
+                  </select>
+                  <button type="submit" class="btn btn-primary btn-sm">
+                    Agregar
+                  </button>
+                </form>
+                <ul id="cat-misiones-list" class="catalog-list"></ul>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Centros de Votación</h3>
+              </div>
+              <div class="card-body">
+                <form id="form-cv" class="row">
                   <input
-                    id="hab-institucion"
+                    id="cat-cv-nombre"
                     class="input"
                     type="text"
+                    required
                     placeholder="Ej: Escuela Básica..."
                   />
+                  <button type="submit" class="btn btn-primary btn-sm">
+                    Agregar
+                  </button>
+                </form>
+                <ul id="cat-cv-list" class="catalog-list"></ul>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Datos del Consejo Comunal</h3>
+              </div>
+              <div class="card-body">
+                <form id="form-config" class="form-grid">
+                  <div class="form-group col-span-full">
+                    <label class="form-label" for="cfg-nombre"
+                      >Nombre del Consejo Comunal</label
+                    >
+                    <input id="cfg-nombre" class="input" type="text" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="cfg-rif">RIF</label>
+                    <input
+                      id="cfg-rif"
+                      class="input"
+                      type="text"
+                      placeholder="J-00000000-0"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="cfg-sector"
+                      >Sector / Comunidad</label
+                    >
+                    <input id="cfg-sector" class="input" type="text" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="cfg-parroquia"
+                      >Parroquia</label
+                    >
+                    <input id="cfg-parroquia" class="input" type="text" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="cfg-municipio"
+                      >Municipio</label
+                    >
+                    <input id="cfg-municipio" class="input" type="text" />
+                  </div>
+                  <div class="form-group col-span-full">
+                    <label class="form-label" for="cfg-estado">Estado</label>
+                    <input id="cfg-estado" class="input" type="text" />
+                  </div>
+                  <div class="col-span-full row-between">
+                    <span id="cfg-msg" class="text-sm"></span>
+                    <button type="submit" class="btn btn-primary btn-sm">
+                      Guardar Configuración
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- ================================================================
+             VISTA 6: DOCUMENTOS PDF
+             ================================================================ -->
+          <section id="view-documentos" class="catalog-grid hidden">
+            <div class="card">
+              <div class="card-header">
+                <div class="row">
+                  <span class="card-icon">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                      />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="16" y1="13" x2="8" y2="13" />
+                      <line x1="16" y1="17" x2="8" y2="17" />
+                    </svg>
+                  </span>
+                  <h3>Constancia de Residencia (PDF)</h3>
+                </div>
+              </div>
+              <div class="card-body stack">
+                <p class="text-sm text-muted" style="margin: 0">
+                  Plantilla oficial con membrete del Consejo Comunal y dirección
+                  censada del habitante seleccionado.
+                </p>
+                <div class="form-group">
+                  <label class="form-label" for="doc-habitante"
+                    >Habitante *</label
+                  >
+                  <select id="doc-habitante" class="select"></select>
                 </div>
                 <div class="form-group">
-                  <label class="form-label" for="hab-cv"
-                    >Centro de Votación</label
+                  <label class="form-label" for="doc-motivo"
+                    >Motivo de solicitud (opcional)</label
                   >
-                  <select id="hab-cv" class="select">
-                    <option value="">Ninguno / No inscrito</option>
+                  <input
+                    id="doc-motivo"
+                    class="input"
+                    type="text"
+                    maxlength="250"
+                    placeholder="Ej: Trámite bancario, Inscripción escolar"
+                  />
+                </div>
+                <button
+                  id="btn-doc-constancia"
+                  type="button"
+                  class="btn btn-primary"
+                >
+                  Descargar Constancia PDF
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="row">
+                  <span class="card-icon purple">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                  </span>
+                  <h3>Ficha Familiar Censal (PDF)</h3>
+                </div>
+              </div>
+              <div class="card-body stack">
+                <p class="text-sm text-muted" style="margin: 0">
+                  Planilla completa del núcleo familiar con servicios de la
+                  vivienda, bombonas, salud T(x) y misiones.
+                </p>
+                <div class="form-group">
+                  <label class="form-label" for="doc-familia"
+                    >Núcleo Familiar *</label
+                  >
+                  <select id="doc-familia" class="select"></select>
+                </div>
+                <button
+                  id="btn-doc-ficha"
+                  type="button"
+                  class="btn btn-primary"
+                >
+                  Descargar Ficha Familiar PDF
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ================================================================
+             VISTA 7: EXPORTAR EXCEL Y RESPALDO DE BD
+             ================================================================ -->
+          <section id="view-exportar" class="catalog-grid hidden">
+            <div class="card">
+              <div class="card-header">
+                <div class="row">
+                  <span class="card-icon green">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                      <line x1="3" y1="9" x2="21" y2="9" />
+                      <line x1="3" y1="15" x2="21" y2="15" />
+                      <line x1="9" y1="3" x2="9" y2="21" />
+                    </svg>
+                  </span>
+                  <h3>Reporte Censal en Excel (.xlsx)</h3>
+                </div>
+              </div>
+              <div class="card-body stack">
+                <p class="text-sm text-muted" style="margin: 0">
+                  Incluye 5 hojas listas para entregar e imprimir:
+                  <strong>Resumen General</strong> (con totales por calle),
+                  <strong>Cuaderno Descriptivo</strong>,
+                  <strong>Padrón Habitantes</strong>,
+                  <strong>Viviendas y Servicios</strong> y
+                  <strong>Casos Prioritarios</strong>.
+                </p>
+                <div class="form-group">
+                  <label class="form-label" for="exp-calle"
+                    >Ámbito del reporte</label
+                  >
+                  <select id="exp-calle" class="select">
+                    <option value="">Todas las calles (Censo completo)</option>
                   </select>
                 </div>
-                <div class="form-group col-span-full">
-                  <label class="form-label" for="hab-obs-electoral"
-                    >Observación Electoral</label
-                  >
-                  <input
-                    id="hab-obs-electoral"
-                    class="input"
-                    type="text"
-                    list="electoral-opts"
-                    placeholder="Ej: Votante activo, Op, Menor de edad"
-                  />
-                  <datalist id="electoral-opts">
-                    <option value="Votante activo"></option>
-                    <option value="Op"></option>
-                    <option value="Menor de edad"></option>
-                    <option value="No inscrito"></option>
-                  </datalist>
-                </div>
-
-                <!-- SALUD DINÁMICA -->
-                <div class="col-span-full">
-                  <p class="form-section-title">
-                    Condiciones de Salud y Tratamiento T(x)
-                  </p>
-                </div>
-                <div class="col-span-full">
-                  <div class="repeater-box">
-                    <div class="row-between">
-                      <span class="form-label"
-                        >Si está sano, deja esta lista vacía. Puedes añadir
-                        varias condiciones.</span
-                      >
-                      <button
-                        id="btn-add-salud"
-                        type="button"
-                        class="btn btn-secondary btn-sm"
-                      >
-                        + Agregar condición
-                      </button>
-                    </div>
-                    <div id="hab-salud-list" class="repeater-list"></div>
-                  </div>
-                </div>
-
-                <!-- MISIONES MÚLTIPLES -->
-                <div class="col-span-full">
-                  <p class="form-section-title">
-                    Misiones, Pensiones y Programas (selección múltiple)
-                  </p>
-                </div>
-                <div class="col-span-full">
-                  <div id="hab-misiones-grid" class="misiones-grid"></div>
-                </div>
-
-                <div
-                  class="col-span-full row-between"
-                  style="padding-top: 0.4rem"
+                <button
+                  id="btn-exp-excel"
+                  type="button"
+                  class="btn btn-primary"
                 >
-                  <span id="hab-msg" class="text-sm"></span>
-                  <button
-                    id="hab-submit-btn"
-                    type="submit"
-                    class="btn btn-primary"
-                  >
-                    Guardar Habitante
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </section>
-
-        <!-- ================================================================
-           VISTA 5: CATÁLOGOS Y CONFIGURACIÓN
-           ================================================================ -->
-        <section id="view-catalogos" class="catalog-grid hidden">
-          <!-- CALLES -->
-          <div class="card">
-            <div class="card-header">
-              <h3>Calles / Sectores</h3>
-            </div>
-            <div class="card-body">
-              <form id="form-calle" class="row">
-                <input
-                  id="cat-calle-nombre"
-                  class="input"
-                  type="text"
-                  required
-                  placeholder="Ej: Avenida Principal, Las Palmas"
-                />
-                <button type="submit" class="btn btn-primary btn-sm">
-                  Agregar
+                  Descargar Excel (.xlsx)
                 </button>
-              </form>
-              <ul id="cat-calles-list" class="catalog-list"></ul>
+              </div>
             </div>
-          </div>
 
-          <!-- MISIONES -->
-          <div class="card">
-            <div class="card-header">
-              <h3>Misiones y Pensiones</h3>
-            </div>
-            <div class="card-body">
-              <form id="form-mision" class="row-wrap">
-                <input
-                  id="cat-mision-nombre"
-                  class="input"
-                  style="flex: 1 1 160px"
-                  type="text"
-                  required
-                  placeholder="Nombre de misión o pensión"
-                />
-                <select
-                  id="cat-mision-tipo"
-                  class="select"
-                  style="width: 130px"
+            <div class="card">
+              <div class="card-header">
+                <div class="row">
+                  <span class="card-icon amber">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <ellipse cx="12" cy="5" rx="9" ry="3" />
+                      <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+                      <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                    </svg>
+                  </span>
+                  <h3>Respaldo de Base de Datos (.db)</h3>
+                </div>
+              </div>
+              <div class="card-body stack">
+                <p class="text-sm text-muted" style="margin: 0">
+                  Descarga una copia íntegra y segura de
+                  <code>censo_acosta.db</code> (compatible con modo WAL) para
+                  guardarla en pendrive o respaldo externo.
+                </p>
+                <p
+                  id="exp-backup-note"
+                  class="text-xs text-muted hidden"
+                  style="margin: 0"
                 >
-                  <option value="Misión">Misión</option>
-                  <option value="Pensión">Pensión</option>
-                  <option value="Programa">Programa</option>
-                </select>
-                <button type="submit" class="btn btn-primary btn-sm">
-                  Agregar
+                  Solo usuarios con rol <strong>admin</strong> pueden descargar
+                  respaldos completos.
+                </p>
+                <button
+                  id="btn-exp-backup"
+                  type="button"
+                  class="btn btn-secondary"
+                >
+                  Descargar Respaldo (.db)
                 </button>
-              </form>
-              <ul id="cat-misiones-list" class="catalog-list"></ul>
-            </div>
-          </div>
-
-          <!-- CENTROS DE VOTACIÓN -->
-          <div class="card">
-            <div class="card-header">
-              <h3>Centros de Votación</h3>
-            </div>
-            <div class="card-body">
-              <form id="form-cv" class="row">
-                <input
-                  id="cat-cv-nombre"
-                  class="input"
-                  type="text"
-                  required
-                  placeholder="Ej: Escuela Básica..."
-                />
-                <button type="submit" class="btn btn-primary btn-sm">
-                  Agregar
-                </button>
-              </form>
-              <ul id="cat-cv-list" class="catalog-list"></ul>
-            </div>
-          </div>
-
-          <!-- CONFIGURACIÓN DEL CONSEJO COMUNAL -->
-          <div class="card">
-            <div class="card-header">
-              <h3>Datos del Consejo Comunal</h3>
-            </div>
-            <div class="card-body">
-              <form id="form-config" class="form-grid">
-                <div class="form-group col-span-full">
-                  <label class="form-label" for="cfg-nombre"
-                    >Nombre del Consejo Comunal</label
-                  >
-                  <input id="cfg-nombre" class="input" type="text" required />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="cfg-rif">RIF</label>
-                  <input
-                    id="cfg-rif"
-                    class="input"
-                    type="text"
-                    placeholder="J-00000000-0"
-                  />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="cfg-sector"
-                    >Sector / Comunidad</label
-                  >
-                  <input id="cfg-sector" class="input" type="text" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="cfg-parroquia"
-                    >Parroquia</label
-                  >
-                  <input id="cfg-parroquia" class="input" type="text" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="cfg-municipio"
-                    >Municipio</label
-                  >
-                  <input id="cfg-municipio" class="input" type="text" />
-                </div>
-                <div class="form-group col-span-full">
-                  <label class="form-label" for="cfg-estado">Estado</label>
-                  <input id="cfg-estado" class="input" type="text" />
-                </div>
-                <div class="col-span-full row-between">
-                  <span id="cfg-msg" class="text-sm"></span>
-                  <button type="submit" class="btn btn-primary btn-sm">
-                    Guardar Configuración
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </section>
-
-        <!-- ================================================================
-           VISTA 6: DOCUMENTOS PDF
-           ================================================================ -->
-        <section id="view-documentos" class="catalog-grid hidden">
-          <div class="card">
-            <div class="card-header">
-              <h3>Constancia de Residencia (PDF)</h3>
-            </div>
-            <div class="card-body stack">
-              <p class="text-sm text-muted" style="margin: 0">
-                Genera una constancia oficial con los datos del Consejo Comunal
-                y dirección censada del habitante.
-              </p>
-              <div class="form-group">
-                <label class="form-label" for="doc-habitante"
-                  >Habitante *</label
-                >
-                <select id="doc-habitante" class="select"></select>
               </div>
-              <div class="form-group">
-                <label class="form-label" for="doc-motivo"
-                  >Motivo de solicitud (opcional)</label
-                >
-                <input
-                  id="doc-motivo"
-                  class="input"
-                  type="text"
-                  maxlength="250"
-                  placeholder="Ej: Trámite bancario, Inscripción escolar"
-                />
-              </div>
-              <button
-                id="btn-doc-constancia"
-                type="button"
-                class="btn btn-primary"
-              >
-                Descargar Constancia PDF
-              </button>
             </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h3>Ficha Familiar Censal (PDF)</h3>
-            </div>
-            <div class="card-body stack">
-              <p class="text-sm text-muted" style="margin: 0">
-                Planilla completa del núcleo familiar con servicios de la
-                vivienda, bombonas, salud T(x) y misiones.
-              </p>
-              <div class="form-group">
-                <label class="form-label" for="doc-familia"
-                  >Núcleo Familiar *</label
-                >
-                <select id="doc-familia" class="select"></select>
-              </div>
-              <button id="btn-doc-ficha" type="button" class="btn btn-primary">
-                Descargar Ficha Familiar PDF
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <!-- ================================================================
-           VISTA 7: EXPORTAR EXCEL Y RESPALDO DE BD
-           ================================================================ -->
-        <section id="view-exportar" class="catalog-grid hidden">
-          <div class="card">
-            <div class="card-header">
-              <h3>Exportar Padrón a Excel (.xlsx)</h3>
-            </div>
-            <div class="card-body stack">
-              <p class="text-sm text-muted" style="margin: 0">
-                Incluye 4 hojas listas para entregar: <strong>Resumen</strong>,
-                <strong>Padrón Habitantes</strong>,
-                <strong>Viviendas y Servicios</strong> y
-                <strong>Casos Prioritarios</strong>.
-              </p>
-              <div class="form-group">
-                <label class="form-label" for="exp-calle"
-                  >Ámbito del reporte</label
-                >
-                <select id="exp-calle" class="select">
-                  <option value="">Todas las calles (Censo completo)</option>
-                </select>
-              </div>
-              <button id="btn-exp-excel" type="button" class="btn btn-primary">
-                Descargar Excel (.xlsx)
-              </button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h3>Respaldo de Base de Datos (.db)</h3>
-            </div>
-            <div class="card-body stack">
-              <p class="text-sm text-muted" style="margin: 0">
-                Descarga una copia íntegra y segura de
-                <code>censo_acosta.db</code> (compatible con modo WAL) para
-                guardarla en pendrive o respaldo externo.
-              </p>
-              <p
-                id="exp-backup-note"
-                class="text-xs text-muted hidden"
-                style="margin: 0"
-              >
-                Solo usuarios con rol <strong>admin</strong> pueden descargar
-                respaldos completos.
-              </p>
-              <button
-                id="btn-exp-backup"
-                type="button"
-                class="btn btn-secondary"
-              >
-                Descargar Respaldo (.db)
-              </button>
-            </div>
-          </div>
-        </section>
-      </main>
+          </section>
+        </main>
+      </div>
     </div>
 
     <!-- MODAL: DETALLE DE HABITANTE -->
@@ -1000,6 +1521,51 @@
             </button>
             <button type="submit" class="btn btn-primary btn-sm">
               Guardar Núcleo
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL REUTILIZABLE: CONFIRMACIÓN Y EDICIÓN RÁPIDA -->
+    <div id="dialog-modal" class="modal-backdrop hidden">
+      <div class="modal" style="max-width: 430px">
+        <div class="modal-header">
+          <h3 id="dialog-title">Confirmar acción</h3>
+          <button
+            id="dialog-close"
+            type="button"
+            class="modal-close"
+            aria-label="Cerrar"
+          >
+            &times;
+          </button>
+        </div>
+        <form id="dialog-form">
+          <div class="modal-body stack">
+            <p
+              id="dialog-message"
+              class="text-sm text-secondary"
+              style="margin: 0"
+            ></p>
+            <div id="dialog-input-wrap" class="form-group hidden">
+              <input id="dialog-input" class="input" type="text" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              id="dialog-cancel"
+              type="button"
+              class="btn btn-secondary btn-sm"
+            >
+              Cancelar
+            </button>
+            <button
+              id="dialog-confirm"
+              type="submit"
+              class="btn btn-primary btn-sm"
+            >
+              Confirmar
             </button>
           </div>
         </form>
