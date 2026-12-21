@@ -1,5 +1,6 @@
 from pathlib import Path
-from config import DB_PATH, DEFAULT_ADMIN_PASS, DEFAULT_ADMIN_USER, MODO_PRUEBA
+from typing import Optional
+from config import DEFAULT_ADMIN_PASS, DEFAULT_ADMIN_USER, MODO_PRUEBA
 from database.connection import create_tables, db_session
 from services.security import hash_password
 
@@ -14,7 +15,7 @@ MISIONES_BASE = [
 ]
 
 
-def ensure_base_records(db_path: Path = DB_PATH) -> None:
+def ensure_base_records(db_path: Optional[Path] = None) -> None:
     """Crea el admin por defecto, la configuración inicial y el catálogo base de misiones."""
     with db_session(db_path) as conn:
         conn.execute(
@@ -36,7 +37,7 @@ def ensure_base_records(db_path: Path = DB_PATH) -> None:
         )
 
 
-def clear_database(db_path: Path = DB_PATH) -> None:
+def clear_database(db_path: Optional[Path] = None) -> None:
     """Limpia todas las tablas respetando llaves foráneas RESTRICT y restablece registros base."""
     with db_session(db_path) as conn:
         conn.executescript(
@@ -61,7 +62,7 @@ def clear_database(db_path: Path = DB_PATH) -> None:
     ensure_base_records(db_path)
 
 
-def seed_database(db_path: Path = DB_PATH, force: bool = False) -> None:
+def seed_database(db_path: Optional[Path] = None, force: bool = False) -> None:
     """
     Inicializa tablas y registros base.
     Si MODO_PRUEBA=True (o force=True) y no hay calles, carga datos 100% ficticios.

@@ -1,12 +1,14 @@
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
-from config import DB_PATH
+from typing import Optional
+import config
 
 
-def get_connection(db_path: Path = DB_PATH) -> sqlite3.Connection:
+def get_connection(db_path: Optional[Path] = None) -> sqlite3.Connection:
     """Retorna una conexión SQLite con integridad referencial, WAL y timeout configurados."""
-    conn = sqlite3.connect(db_path, check_same_thread=False)
+    target = db_path or config.DB_PATH
+    conn = sqlite3.connect(target, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
     conn.execute("PRAGMA journal_mode = WAL;")
@@ -15,7 +17,7 @@ def get_connection(db_path: Path = DB_PATH) -> sqlite3.Connection:
 
 
 @contextmanager
-def db_session(db_path: Path = DB_PATH):
+def db_session(db_path: Optional[Path] = None):
     """Context manager para manejar transacciones SQLite de forma atómica."""
     conn = get_connection(db_path)
     try:
@@ -28,7 +30,7 @@ def db_session(db_path: Path = DB_PATH):
         conn.close()
 
 
-def create_tables(db_path: Path = DB_PATH) -> None:
+def create_tables(db_path: Optional[Path] = None) -> None:
     """Crea las 11 tablas normalizadas del modelo relacional y sus índices."""
     with db_session(db_path) as conn:
         conn.executescript(
