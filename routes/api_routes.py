@@ -19,6 +19,9 @@ from models.schemas import (
     MisionOut,
     UsuarioCreate,
     UsuarioOut,
+    UsuarioUpdate,
+    PasswordChangeRequest,
+    PasswordResetRequest,
     ViviendaCreate,
     ViviendaOut,
     ViviendaUpdate,
@@ -82,7 +85,53 @@ def crear_usuario(payload: UsuarioCreate):
         return auth_service.crear_usuario(payload)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+@router.put(
+    "/auth/me/password",
+    tags=["Autenticación"],
+)
+def cambiar_mi_password(
+    payload: PasswordChangeRequest,
+    current_user: dict = Depends(get_current_user),
+):
+    try:
+        auth_service.cambiar_password_propia(
+            current_user["id"], payload.password_actual, payload.password_nueva
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+    return {"mensaje": "Contraseña actualizada correctamente."}
 
+
+@router.put(
+    "/auth/usuarios/{user_id}",
+    response_model=UsuarioOut,
+    tags=["Autenticación"],
+)
+def actualizar_usuario(
+    user_id: int,
+    payload: UsuarioUpdate,
+    current_user: dict = Depends(require_admin),
+):
+    try:
+        updated = auth_service.actualizar_usuario(
+            user_id, payload, actor_id=current_user["id"]
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+    if not updated:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado.")
+    return updated
+
+
+@router.put(
+    "/auth/usuarios/{user_id}/password",
+    dependencies=[Depends(require_admin)],
+    tags=["Autenticación"],
+)
+def resetear_password_usuario(user_id: int, payload: PasswordResetRequest):
+    if not auth_service.resetear_password(user_id, payload.password_nueva):
+        raise HTTPException(status_code=404, detail="Usuario no encontrado.")
+    return {"mensaje": "Contraseña restablecida correctamente."}
 
 # --- Configuración del Consejo Comunal ---
 @router.get(

@@ -38,6 +38,10 @@ const VIEW_META = {
     subtitle:
       "Calles, misiones, centros de votación y datos del Consejo Comunal",
   },
+  usuarios: {
+    title: "Seguridad y Usuarios",
+    subtitle: "Cambio de contraseña, gestión de voceros y control de roles",
+  },
 };
 
 const state = {
@@ -334,6 +338,7 @@ const VIEWS = [
   "catalogos",
   "documentos",
   "exportar",
+  "usuarios",
 ];
 
 async function showView(name, opts = {}) {
@@ -370,6 +375,8 @@ async function showView(name, opts = {}) {
       await loadDocumentosView();
     } else if (name === "exportar") {
       await loadExportarView();
+    } else if (name === "usuarios") {
+      await loadUsuariosView();
     }
   } catch (err) {
     showToast(err.message, "error");
@@ -866,6 +873,11 @@ async function renderCuadernoCalle(calleId) {
         </article>`;
     })
     .join("");
+  if (!isAdmin()) {
+    housesEl
+      .querySelectorAll('[data-action="del-viv"], [data-action="del-fam"]')
+      .forEach((el) => el.remove());
+  }
 }
 
 // ==========================================================================
@@ -1324,6 +1336,7 @@ function enterApp(user, token) {
   $("user-avatar").textContent = getInitials(user.username);
   $("user-name").textContent = user.username;
   $("user-role").textContent = user.rol;
+  applyRolePermissions();
 
   $("login-view").classList.add("hidden");
   $("app-panel").classList.remove("hidden");
@@ -1947,6 +1960,179 @@ $("btn-exp-backup").addEventListener("click", async () => {
       "respaldo_censo_acosta.db",
     );
     showToast(`Respaldo guardado: ${file}`);
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+});
+
+// ==========================================================================
+// VISTA 8: SEGURIDAD, ROLES Y USUARIOS
+// ==========================================================================
+function isAdmin() {
+  return Boolean(state.user && state.user.rol === "admin");
+}
+
+function applyRolePermissions() {
+  const admin = isAdmin();
+  document.querySelectorAll('[data-admin-only="true"]').forEach((el) => {
+    el.classList.toggle("hidden", !admin);
+  });
+  const delHabBtn = $("person-modal-delete");
+  if (delHabBtn) delHabBtn.classList.toggle("hidden", !admin);
+}
+
+async function loadUsuariosView() {
+  $("my-pass-msg").textContent = "";
+  applyRolePermissions();
+  if (!isAdmin()) return;
+
+  const usuarios = await api("/auth/usuarios");
+  const tbody = $("usuarios-tbody");
+  if (!usuarios.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted">Sin usuarios registrados.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = usuarios
+    .map((u) => {
+      const esYo = state.user && u.id === state.user.id;
+      const rolBadge =
+        u.rol === "admin"
+          ? `<span class="badge badge-blue">Administrador</span>`
+          : `<span class="badge badge-slate">Vocero</span>`;
+      const estadoBadgeHtml = u.activo
+        ? `<span class="badge badge-green">Activo</span>`
+        : `<span class="badge badge-red">Suspendido</span>`;
+
+      const acciones = esYo
+        ? `<span class="text-xs text-muted">Sesión actual</span>`
+        : `
+          <div class="row-wrap" style="justify-content: flex-end;">
+            <button type="button" class="btn btn-secondary btn-sm" data-user-action="reset-pass" data-id="${u.id}" data-username="${esc(u.username)}">Resetear clave</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-user-action="toggle-role" data-id="${u.id}" data-username="${esc(u.username)}" data-rol="${esc(u.rol)}">${u.rol === "admin" ? "Pasar a vocero" : "Hacer admin"}</button>
+            <button type="button" class="btn ${u.activo ? "btn-outline-danger" : "btn-primary"} btn-sm" data-user-action="toggle-active" data-id="${u.id}" data-username="${esc(u.username)}" data-activo="${u.activo ? "1" : "0"}">${u.activo ? "Suspender" : "Reactivar"}</button>
+          </div>`;
+
+      return `
+        <tr>
+          <td class="font-semibold">${esc(u.username)} ${esYo ? `<span class="badge badge-purple">Tú</span>` : ""}</td>
+          <td>${esc(u.nombre_completo || "—")}</td>
+          <td>${rolBadge}</td>
+          <td>${estadoBadgeHtml}</td>
+          <td class="text-right">${acciones}</td>
+        </tr>`;
+    })
+    .join("");
+}
+
+$("form-my-password").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msg = $("my-pass-msg");
+  msg.textContent = "";
+  const actual = $("my-pass-actual").value;
+  const nueva = $("my-pass-nueva").value;
+  const confirm = $("my-pass-confirm").value;
+
+  if (nueva !== confirm) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = "La nueva contraseña y su confirmación no coinciden.";
+    return;
+  }
+
+  try {
+    await api("/auth/me/password", {
+      method: "PUT",
+      body: JSON.stringify({ password_actual: actual, password_nueva: nueva }),
+    });
+    $("form-my-password").reset();
+    msg.style.color = "var(--success)";
+    msg.textContent = "Contraseña actualizada correctamente.";
+    showToast("Contraseña actualizada");
+  } catch (err) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = err.message;
+  }
+});
+
+$("form-new-user").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await api("/auth/usuarios", {
+      method: "POST",
+      body: JSON.stringify({
+        username: $("new-user-username").value.trim(),
+        nombre_completo: $("new-user-nombre").value.trim(),
+        password: $("new-user-pass").value,
+        rol: $("new-user-rol").value,
+      }),
+    });
+    $("form-new-user").reset();
+    showToast("Usuario creado correctamente");
+    await loadUsuariosView();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+});
+
+$("usuarios-tbody").addEventListener("click", async (e) => {
+  const btn = e.target.closest("button[data-user-action]");
+  if (!btn) return;
+  const action = btn.dataset.userAction;
+  const id = btn.dataset.id;
+  const username = btn.dataset.username || "";
+
+  try {
+    if (action === "reset-pass") {
+      const nueva = await openPrompt({
+        title: `Restablecer contraseña de "${username}"`,
+        message: "Escribe la nueva contraseña temporal (mínimo 4 caracteres):",
+        placeholder: "Nueva contraseña",
+        confirmText: "Restablecer",
+      });
+      if (!nueva) return;
+      if (nueva.length < 4) {
+        return showToast(
+          "La contraseña debe tener al menos 4 caracteres",
+          "error",
+        );
+      }
+      await api(`/auth/usuarios/${id}/password`, {
+        method: "PUT",
+        body: JSON.stringify({ password_nueva: nueva }),
+      });
+      showToast(`Contraseña de ${username} restablecida`);
+    } else if (action === "toggle-role") {
+      const nuevoRol = btn.dataset.rol === "admin" ? "vocero" : "admin";
+      const ok = await openConfirm({
+        title: `Cambiar rol de "${username}"`,
+        message: `¿Deseas cambiar el nivel de acceso de "${username}" a ${nuevoRol === "admin" ? "Administrador" : "Vocero"}?`,
+        confirmText: "Cambiar rol",
+      });
+      if (!ok) return;
+      await api(`/auth/usuarios/${id}`, {
+        method: "PUT",
+        body: JSON.stringify({ rol: nuevoRol }),
+      });
+      showToast(`Rol actualizado a ${nuevoRol}`);
+      await loadUsuariosView();
+    } else if (action === "toggle-active") {
+      const estaActivo = btn.dataset.activo === "1";
+      const ok = await openConfirm({
+        title: `${estaActivo ? "Suspender" : "Reactivar"} cuenta "${username}"`,
+        message: estaActivo
+          ? "Este usuario no podrá iniciar sesión hasta que lo reactives."
+          : "Este usuario volverá a tener acceso al sistema.",
+        confirmText: estaActivo ? "Suspender" : "Reactivar",
+        danger: estaActivo,
+      });
+      if (!ok) return;
+      await api(`/auth/usuarios/${id}`, {
+        method: "PUT",
+        body: JSON.stringify({ activo: !estaActivo }),
+      });
+      showToast(estaActivo ? "Usuario suspendido" : "Usuario reactivado");
+      await loadUsuariosView();
+    }
   } catch (err) {
     showToast(err.message, "error");
   }

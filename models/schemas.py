@@ -50,6 +50,21 @@ class UsuarioOut(BaseModel):
     activo: bool
 
 
+class UsuarioUpdate(BaseModel):
+    nombre_completo: Optional[str] = Field(default=None, max_length=120)
+    rol: Optional[Literal["admin", "vocero"]] = None
+    activo: Optional[bool] = None
+
+
+class PasswordChangeRequest(BaseModel):
+    password_actual: str = Field(..., min_length=1, max_length=100)
+    password_nueva: str = Field(..., min_length=4, max_length=100)
+
+
+class PasswordResetRequest(BaseModel):
+    password_nueva: str = Field(..., min_length=4, max_length=100)
+
+
 # --- Configuración del Consejo Comunal ---
 class ConfigComunidadOut(BaseModel):
     nombre_consejo: str
