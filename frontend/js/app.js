@@ -4,7 +4,7 @@
 
 const $ = (id) => document.getElementById(id);
 
-const BOMBONA_TIPOS = ["10 kg", "18 kg", "27 kg", "43 kg"];
+const BOMBONA_TIPOS = ["10 kg", "18 kg", "43 kg"];
 
 const VIEW_META = {
   inicio: {

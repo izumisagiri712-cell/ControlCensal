@@ -86,7 +86,7 @@ def create_tables(db_path: Path = DB_PATH) -> None:
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 vivienda_id INTEGER NOT NULL,
                 tipo_bombona TEXT NOT NULL CHECK (
-                    tipo_bombona IN ('10 kg', '18 kg', '27 kg', '43 kg')
+                   tipo_bombona IN ('10 kg', '18 kg', '43 kg')
                 ),
                 cantidad INTEGER NOT NULL CHECK (cantidad > 0),
                 FOREIGN KEY (vivienda_id) REFERENCES viviendas(id) ON DELETE CASCADE,

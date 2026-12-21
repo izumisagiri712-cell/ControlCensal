@@ -60,7 +60,7 @@ def _format_bombonas(bombonas: list[dict]) -> str:
 
 
 def _bombona_por_tipo(bombonas: list[dict]) -> dict[str, int]:
-    conteo = {"10 kg": 0, "18 kg": 0, "27 kg": 0, "43 kg": 0}
+    conteo = {"10 kg": 0, "18 kg": 0, "43 kg": 0}
     for b in bombonas or []:
         tipo = b.get("tipo_bombona", "")
         if tipo in conteo:
@@ -282,7 +282,7 @@ def generar_excel_censo(calle_id: Optional[int] = None) -> tuple[bytes, str]:
         "Prioritarios",
         "Gas 10 kg",
         "Gas 18 kg",
-        "Gas 27 kg",
+        
         "Gas 43 kg",
     ]
     for col_idx, h_text in enumerate(calle_headers, start=1):
@@ -305,7 +305,7 @@ def generar_excel_censo(calle_id: Optional[int] = None) -> tuple[bytes, str]:
         des_v = sum(1 for v in vivs_c if v.get("estado_inmueble") == "Casa Deshabitada")
         bal_v = sum(1 for v in vivs_c if v.get("estado_inmueble") == "Terreno Baldío")
 
-        gas_c = {"10 kg": 0, "18 kg": 0, "27 kg": 0, "43 kg": 0}
+        gas_c = {"10 kg": 0, "18 kg": 0, "43 kg": 0}
         for v in vivs_c:
             bmap = _bombona_por_tipo(v.get("bombonas") or [])
             for k in gas_c:
@@ -322,7 +322,7 @@ def generar_excel_censo(calle_id: Optional[int] = None) -> tuple[bytes, str]:
             prio_c,
             gas_c["10 kg"],
             gas_c["18 kg"],
-            gas_c["27 kg"],
+            
             gas_c["43 kg"],
         ]
         for col_idx, val in enumerate(vals, start=1):
@@ -393,7 +393,7 @@ def generar_excel_censo(calle_id: Optional[int] = None) -> tuple[bytes, str]:
     # Anchos de columnas Hoja 1
     res_widths = {
         "A": 34, "B": 12, "C": 11, "D": 28, "E": 12, "F": 11,
-        "G": 12, "H": 12, "I": 11, "J": 11, "K": 11, "L": 11,
+        "G": 12, "H": 12, "I": 11, "J": 11, "K": 11, 
     }
     for col_let, width in res_widths.items():
         ws_res.column_dimensions[col_let].width = width
@@ -709,7 +709,7 @@ def generar_excel_censo(calle_id: Optional[int] = None) -> tuple[bytes, str]:
         "Litros Agua",
         "Gas 10 kg",
         "Gas 18 kg",
-        "Gas 27 kg",
+        
         "Gas 43 kg",
         "Resumen Bombonas",
         "Familias",
@@ -733,7 +733,7 @@ def generar_excel_censo(calle_id: Optional[int] = None) -> tuple[bytes, str]:
                 v.get("agua_litros_total", 0),
                 bmap["10 kg"],
                 bmap["18 kg"],
-                bmap["27 kg"],
+                
                 bmap["43 kg"],
                 _format_bombonas(v.get("bombonas") or []),
                 v.get("total_familias", 0),

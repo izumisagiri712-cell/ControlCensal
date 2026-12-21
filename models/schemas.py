@@ -137,7 +137,7 @@ class MisionOut(BaseModel):
 
 # --- Viviendas y Bombonas ---
 class BombonaItem(BaseModel):
-    tipo_bombona: Literal["10 kg", "18 kg", "27 kg", "43 kg"]
+    tipo_bombona: Literal["10 kg", "18 kg", "43 kg"]
     cantidad: int = Field(..., gt=0, le=50)
 
 
